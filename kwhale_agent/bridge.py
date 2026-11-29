@@ -425,6 +425,23 @@ class KwhaleBridge:
             params["q"] = query
         return await self._request("GET", f"/library/{sec}", params=params) or {}
 
+    async def list_all_library_tracks(self, *, sort: str = "default", max_pages: int = 200) -> list[dict]:
+        return await self._paginate(
+            "/library/tracks",
+            {"limit": 100, "sort": sort},
+            max_pages=max_pages,
+        )
+
+    async def reorder_library_tracks(self, track_ids: list[int | str]) -> dict:
+        return (
+            await self._request(
+                "PUT",
+                "/library/tracks/order",
+                json={"trackIds": [str(t) for t in track_ids]},
+            )
+            or {}
+        )
+
     async def list_mixes(self) -> list[dict]:
         out = await self._request("GET", "/mixes") or {}
         return out.get("items") or []

@@ -294,6 +294,17 @@ async def reorder_playlist_tracks(playlist_id: str, track_ids: list[str]) -> dic
 
 
 @mcp.tool()
+async def reorder_library_tracks(track_ids: list[str]) -> dict:
+    """Reorder saved user library favorites (index 0 first; unmentioned tracks stay at tail)."""
+    bridge = _get_bridge()
+    try:
+        await _ensure_auth(bridge)
+        return await bridge.reorder_library_tracks(track_ids)
+    except Exception as e:  # noqa: BLE001
+        return _brief(e)
+
+
+@mcp.tool()
 async def like_playlist_tracks(playlist_id: str) -> dict:
     """Like all tracks in a playlist (triggers server-side library download for missing files)."""
     bridge = _get_bridge()

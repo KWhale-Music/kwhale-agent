@@ -10,6 +10,9 @@ a new or existing playlist in the user's profile.
 from __future__ import annotations
 
 import asyncio
+import re
+from collections import Counter
+from typing import Any
 
 from .bridge import KwhaleBridge
 from .playlists.base import ParsedPlaylist, PlaylistParser, TrackRef
@@ -181,6 +184,113 @@ async def import_playlist(
         "matchedCount": len(matched),
         "unmatchedCount": len(unmatched),
         "addedCount": len(new_track_ids),
+        "matched": matched,
+        "unmatched": unmatched,
+    }
+
+
+_WORD_RE = re.compile(r"[0-9a-zA-Zа-яА-ЯёЁ]{2,}")
+
+
+def _normalize_candidate_artists(c: dict) -> list[str]:
+    artists = c.get("artists") or []
+    if isinstance(artists, str):
+        return [artists]
+    out: list[str] = []
+    for a in artists:
+        if isinstance(a, dict):
+            name = (a.get("name") or "").strip()
+        else:
+            name = str(a).strip()
+        if name:
+            out.append(name)
+    return out
+
+
+def plan_order_sync(
+    refs: list[TrackRef],
+    catalog_tracks: list[dict],
+    *,
+    min_score: float = 68.0,
+) -> dict:
+    """Match an ordered TrackRef list against an existing KWhale track collection.
+
+    Produces ``orderedIds`` in exact [refs] order without extra network calls.
+    Reuses :func:`best_match` similarity & duration scoring.
+    """
+    normalized_catalog: list[dict] = []
+    exact_buckets: dict[tuple[str, str], list[dict]] = {}
+    token_index: dict[str, list[int]] = {}
+
+    for raw in catalog_tracks:
+        tid = raw.get("id")
+        if tid is None:
+            continue
+        artists = _normalize_candidate_artists(raw)
+        cand = {**raw, "artists": artists}
+        idx = len(normalized_catalog)
+        normalized_catalog.append(cand)
+
+        lead = artists[0].lower() if artists else ""
+        clean = PlaylistParser.strip_match_noise(cand.get("title") or "").lower()
+        exact_buckets.setdefault((lead, clean), []).append(cand)
+        for tok in set(_WORD_RE.findall(f"{' '.join(artists)} {cand.get('title') or ''}".lower())):
+            token_index.setdefault(tok, []).append(idx)
+
+    used_ids: set[str] = set()
+    ordered_ids: list[str] = []
+    matched: list[dict] = []
+    unmatched: list[dict] = []
+
+    for ref in refs:
+        lead = ref.artists[0].lower() if ref.artists else ""
+        clean = PlaylistParser.strip_match_noise(ref.title).lower()
+        hit: dict | None = None
+
+        bucket = [c for c in exact_buckets.get((lead, clean), []) if str(c["id"]) not in used_ids]
+        if bucket:
+            hit = best_match(ref, bucket, threshold=min_score)
+
+        if hit is None:
+            counts: Counter[int] = Counter()
+            for tok in set(_WORD_RE.findall(f"{ref.artist_str} {clean}".lower())):
+                for cand_idx in token_index.get(tok, ()):
+                    counts[cand_idx] += 1
+            if counts:
+                pool = [
+                    normalized_catalog[idx]
+                    for idx, _ in counts.most_common(35)
+                    if str(normalized_catalog[idx]["id"]) not in used_ids
+                ]
+                if pool:
+                    hit = best_match(ref, pool, threshold=min_score)
+            elif len(normalized_catalog) <= 400:
+                remaining = [c for c in normalized_catalog if str(c["id"]) not in used_ids]
+                hit = best_match(ref, remaining, threshold=min_score)
+
+        if hit is not None:
+            sid = str(hit["id"])
+            used_ids.add(sid)
+            ordered_ids.append(sid)
+            matched.append(
+                {
+                    "position": len(ordered_ids) - 1,
+                    "trackId": sid,
+                    "vkTitle": ref.title,
+                    "vkArtists": ref.artists,
+                    "kwhaleTitle": hit.get("title"),
+                    "kwhaleArtists": hit.get("artists"),
+                }
+            )
+        else:
+            unmatched.append({**ref.to_dict(), "reason": "no catalog match"})
+
+    return {
+        "sourceCount": len(refs),
+        "catalogCount": len(normalized_catalog),
+        "matchedCount": len(ordered_ids),
+        "unmatchedCount": len(unmatched),
+        "orderedIds": ordered_ids,
         "matched": matched,
         "unmatched": unmatched,
     }

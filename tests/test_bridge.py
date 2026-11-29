@@ -169,3 +169,27 @@ async def test_get_playlist_paginates_and_download_sanitizes_filename(tmp_path):
     saved = await b.download_file(4, str(tmp_path))
     assert saved == str(tmp_path / "evil.flac")
     assert (tmp_path / "evil.flac").read_bytes() == b"AUDIOBYTES"
+
+
+@pytest.mark.asyncio
+async def test_list_all_and_reorder_library_tracks():
+    seen = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((request.method, request.url.path, dict(request.url.params), request.read()))
+        if request.url.path == "/v1/library/tracks" and request.method == "GET":
+            cursor = request.url.params.get("cursor")
+            if not cursor:
+                return httpx.Response(200, json={"items": [{"id": "1"}, {"id": "2"}], "nextCursor": "n1"})
+            return httpx.Response(200, json={"items": [{"id": "3"}], "nextCursor": None})
+        if request.url.path == "/v1/library/tracks/order" and request.method == "PUT":
+            return httpx.Response(200, json={"updated": 2, "matched": 2, "total": 3})
+        return httpx.Response(404)
+
+    b = _bridge_with_transport(handler)
+    all_tracks = await b.list_all_library_tracks()
+    assert [t["id"] for t in all_tracks] == ["1", "2", "3"]
+
+    res = await b.reorder_library_tracks([3, 1])
+    assert res == {"updated": 2, "matched": 2, "total": 3}
+    assert json.loads(seen[-1][3]) == {"trackIds": ["3", "1"]}

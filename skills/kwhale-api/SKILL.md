@@ -82,7 +82,7 @@ description: Самодостаточный HTTP-протокол KWhale Core v1
 - `GET /v1/albums/{id}`, `/albums/{id}/tracks`, `PUT/DELETE /albums/{id}/like`, `PUT /albums/{id}/tracks/like` (`202`)
 - `GET /v1/artists/{id}`, `/artists/{id}/albums`, `/artists/{id}/tracks` (все известные треки в БД), `/artists/{id}/top-tracks`, `POST/GET /artists/{id}/sync`, `PUT/DELETE /artists/{id}/like`
 - `GET /v1/home`
-- `GET /v1/library/tracks?cursor=&limit=&sort=default|added|title|artist&q=`, `GET /v1/library/playlists`, `GET /v1/library/albums`
+- `GET /v1/library/tracks?cursor=&limit=&sort=default|added|title|artist&q=`, `PUT /v1/library/tracks/order` `{"trackIds": [...]}`, `GET /v1/library/playlists`, `GET /v1/library/albums`
 - `GET /v1/history`, `DELETE /v1/history` (`204`)
 - `GET /v1/recommendations/top-artists|genres|onboarding`, `PUT /v1/recommendations/onboarding`
 - `GET /v1/mixes`, `GET /v1/mixes/{mixId}/tracks`, `POST /v1/mixes/prompt` `{"prompt", "size"?: 40, "llmApiKey"?, "llmEndpoint"?, "llmModel"?}`
@@ -96,7 +96,8 @@ description: Самодостаточный HTTP-протокол KWhale Core v1
 2. **Получить треклист источника:**
    - **Яндекс Музыка** (публичный плейлист): `GET https://api.music.yandex.net/users/{uid}/playlists/{kind}` с заголовком `X-Yandex-Music-Client: YandexMusicAndroid/24023231` (короткие ссылки сначала развернуть редиректом).
    - **YouTube Music**: `POST https://music.youtube.com/youtubei/v1/browse?prettyPrint=false` или модуль парсера `kwhale_agent.playlists`.
-   - **Spotify / Apple Music / приватные подборки / «Мне нравится»**: нативно без пользовательской авторизации не скрейпятся. Попроси пользователя либо открыть временный публичный доступ, либо экспортировать список (CSV через Exportify / список строк `Исполнитель - Название`).
+   - **VK Музыка (любимые треки / закрытые плейлисты):** выгружаются через DevTools F12 (`agent/scripts/vk_f12_export.js`) в JSON или HTML; для синхронизации порядка в библиотеке/плейлисте используй `parse_vk_f12_payload` + `agent/scripts/sync_vk_order.py` (или MCP `reorder_library_tracks` / `reorder_playlist_tracks`).
+   - **Spotify / Apple Music / приватные подборки / «Мне нравится»:** нативно без пользовательской авторизации не скрейпятся. Попроси пользователя либо открыть временный публичный доступ, либо экспортировать список (CSV через Exportify / список строк `Исполнитель - Название`).
 3. **Залогиниться и проверить существующие плейлисты:** `POST /v1/auth/login` → `GET /v1/playlists?owner=me` (чтобы при дозаписи не плодить дубли).
 4. **Сматчить треки через поиск (`wait=true`):**
    - Для каждого трека: `GET /v1/search?q=<artist> <title>&limit=10&wait=true`.

@@ -74,3 +74,18 @@ async def test_parse_track_list_tool():
     res = await mcp_server.parse_track_list("Artist A - Track One\nArtist B - Track Two", title="My List")
     assert res["title"] == "My List"
     assert res["trackCount"] == 2
+
+
+@pytest.mark.asyncio
+async def test_reorder_library_tracks_tool():
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/v1/library/tracks/order" and request.method == "PUT":
+            return httpx.Response(200, json={"updated": 2, "matched": 2, "total": 2})
+        return httpx.Response(200, json={})
+
+    b = KwhaleBridge(base_url="https://music.example.org/v1", token="T")
+    b._http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    mcp_server._bridge = b
+
+    res = await mcp_server.reorder_library_tracks(["20", "10"])
+    assert res == {"updated": 2, "matched": 2, "total": 2}
