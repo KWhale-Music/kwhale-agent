@@ -100,14 +100,32 @@
     tracks,
   };
   const json = JSON.stringify(payload, null, 2);
-  try { if (typeof copy === 'function') copy(json); } catch (_) {}
-  try { await navigator.clipboard?.writeText(json); } catch (_) {}
+  window.__vkTracks = tracks;
+  window.__vkTracksJson = json;
+  let copied = false;
+  try {
+    if (typeof copy === 'function') {
+      copy(json);
+      copied = true;
+    }
+  } catch (_) {}
+  if (!copied) {
+    try {
+      await navigator.clipboard?.writeText(json);
+      copied = true;
+    } catch (_) {}
+  }
   const blob = new Blob([json], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'vk_tracks.json';
+  (document.body || document.documentElement).appendChild(a);
   a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  console.log(`[VK Export] Готово: ${tracks.length} треков (сохранено в vk_tracks.json и скопировано).`);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  console.log(
+    `[VK Export] Готово: ${tracks.length} треков.` +
+      (copied ? ' JSON скопирован в буфер.' : ' Для копирования в буфер выполните: copy(window.__vkTracksJson)'),
+  );
   return tracks.length;
 })();
