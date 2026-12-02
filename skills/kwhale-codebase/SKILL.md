@@ -13,10 +13,11 @@ description: Карта кодовой базы KWhale для LLM-агента �
 | Каталог | Что это | Стек |
 |---|---|---|
 | `kwhale-v3/` | сервер + БД-схема + админка + индексатор | Python 3.12, FastAPI, Postgres 16 + pgvector (`asyncpg`), `asyncio` |
-| `kwhale-android/` | Android-клиент | Kotlin 2.1, Compose Material 3, Media3, 5 Gradle-модулей |
+| `kwhale-android/` | Android-клиент (`v0.1.26` / `versionCode 36`) | Kotlin 2.1, Compose Material 3, Media3, 5 Gradle-модулей |
+| `kwhale-desktop/` | Linux Desktop-клиент (`v0.1.0`) | Rust 2024, Slint UI (`kwhale-ui`), GStreamer, MPRIS, Flatpak |
 | `agent/` | агент-слой: парсеры плейлистов, HTTP-bridge, MCP, скиллы | Python 3.11+, `httpx[socks]`, `fastmcp`, опционально `yt-dlp` |
-| `release/` | публикационный self-hosted комплект (CLI `kwhale`, `compose`, `server/`, `agent/`, APK) | Docker / Podman + OpenCode config template |
-| `docs/` | архитектурные доки (`EDGE_INFRASTRUCTURE.md`, `ONBOARDING_NEW_SERVICE.md`, исторический UI-архив) | Markdown |
+| `release/` | публикационный self-hosted комплект (CLI `kwhale`, `compose`, `server/`, `agent/`, `agent.zip`, APK, Flatpak) | Docker / Podman + OpenCode config template |
+| `docs/` | единая база актуальной документации (`SYSTEM_ARCHITECTURE.md`, `COMPONENTS_AND_CLIENTS.md`, `API_CONTRACT.md`, `OPS_AND_RECOVERY.md`, `EDGE_INFRASTRUCTURE.md`, `specs/`, `archive/`) | Markdown |
 | `builds/` | локальные артефакты APK (не исходники) | — |
 
 Не изменять сторонние/референсные архивы (если присутствуют рядом): `kwhale-v3/client_NOT_USE/` (референсный Android-форк), `kwhale-android/re/` и внешние RE-дампы.
