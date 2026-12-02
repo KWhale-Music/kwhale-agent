@@ -29,9 +29,9 @@ and a **portable skill pack** that works with any agent — with or without MCP.
   links through MCP or the plain `/v1` HTTP API.
 - **Standalone playlist parsers** — no server dependency; public Yandex Music playlists
   (redirects and >150-track hydration), SoundCloud `api-v2` (client_id scraping and
-  `on.soundcloud.com` redirects), YouTube Music InnerTube, VK `audio.get`, plain
-  `Artist - Title` lists, Exportify/Spotify CSV, M3U/M3U8 and a universal `yt-dlp`
-  fallback with optional proxy.
+  `on.soundcloud.com` redirects), YouTube Music InnerTube, VK `audio.get` / exported
+  JSON (`vk_f12_export.js`), plain `Artist - Title` lists, Exportify/Spotify CSV, M3U/M3U8
+  and a universal `yt-dlp` fallback with optional proxy.
 - **Smart importer** — parallel track matching (ISRC + duration + text fallback) into a
   new or existing playlist, with `dry_run`.
 - **Code editing** — the `kwhale-codebase` skill gives the LLM a map of the server, the
@@ -40,8 +40,9 @@ and a **portable skill pack** that works with any agent — with or without MCP.
 - **Connector building** — the `kwhale-connectors` skill is a complete guide to the
   contract, registration, streaming, secrets and tests. It is enough to write a connector
   for any service from scratch.
-- **MCP server** (`python -m kwhale_agent.mcp_server`) — ~30 tools: auth, playlist CRUD,
-  catalogue search, likes, downloads, uploads, mixes, share links.
+- **MCP server** (`python -m kwhale_agent.mcp_server`) — 30+ tools: auth & profile updates,
+  playlist CRUD, catalogue search, likes, library reorder & revision checks, downloads,
+  uploads, mixes, share links.
 - **Portable skill pack** — `kwhale-api` (raw `/v1` protocol, works without MCP),
   `kwhale-ops` (operational scenarios), `kwhale-codebase`, `kwhale-connectors`,
   `kwhale-proxy` (sing-box / source proxying).
@@ -82,14 +83,15 @@ If the env is empty, the agent should ask the user and call the MCP `login(email
 
 ## MCP tools
 
-- **Auth and info:** `login`, `logout`, `kwhale_status`
+- **Auth and info:** `login`, `logout`, `kwhale_status`, `update_profile`
 - **Playlist parsing and import:** `list_supported_platforms`, `detect_playlist_platform`,
   `parse_playlist`, `parse_track_list`, `import_playlist_to_profile` (`dry_run`)
 - **Playlist CRUD:** `list_playlists`, `get_playlist` (full pagination >200 tracks),
   `create_playlist`, `update_playlist`, `delete_playlist`, `add_tracks_to_playlist`,
   `remove_track_from_playlist`, `reorder_playlist_tracks`, `like_playlist_tracks`
-- **Catalogue and downloads:** `search_tracks` (`wait=true`), `get_track_details`, `like_track`,
-  `download_track`, `download_status`, `upload_track`, `manage_enrichments`, `list_library`
+- **Catalogue, library and downloads:** `search_tracks` (`wait=true`), `get_track_details`,
+  `like_track`, `list_library`, `get_library_revision`, `reorder_library_tracks`,
+  `download_track`, `download_status`, `upload_track`, `manage_enrichments`
 - **Mixes and sharing:** `list_mixes`, `get_mix_tracks`, `prompt_mix`, `create_share_link`
 
 ## Structure
@@ -100,6 +102,7 @@ kwhale_agent/
 ├── bridge.py            # async HTTP bridge to the /v1 API
 ├── importer.py          # parallel matching (ISRC + duration + fallback)
 └── mcp_server.py        # stdio MCP server
+scripts/                 # CLI helpers (smoke_playlists.py, vk_f12_export.js, sync_vk_order.py)
 skills/                  # portable skill pack for any LLM agent
 tests/                   # isolated test bench with no network and no database
 ```

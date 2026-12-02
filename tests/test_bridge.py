@@ -193,3 +193,31 @@ async def test_list_all_and_reorder_library_tracks():
     res = await b.reorder_library_tracks([3, 1])
     assert res == {"updated": 2, "matched": 2, "total": 3}
     assert json.loads(seen[-1][3]) == {"trackIds": ["3", "1"]}
+
+
+@pytest.mark.asyncio
+async def test_profile_update_password_and_library_revision():
+    seen = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.read()) if request.content else None
+        seen.append((request.method, request.url.path, body))
+        if request.url.path == "/v1/me" and request.method == "PATCH":
+            return httpx.Response(200, json={"id": "1", "displayName": "New Name", "email": "new@example.org"})
+        if request.url.path == "/v1/me/password" and request.method == "PUT":
+            return httpx.Response(204)
+        if request.url.path == "/v1/library/revision" and request.method == "GET":
+            return httpx.Response(200, json={"tracksRevision": 5, "collectionsRevision": 2, "totalTracks": 120})
+        return httpx.Response(404)
+
+    b = _bridge_with_transport(handler)
+    me = await b.update_profile("New Name", email="new@example.org")
+    assert me["email"] == "new@example.org"
+    await b.change_password("newpass123")
+    rev = await b.library_revision()
+    assert rev["tracksRevision"] == 5
+    assert seen == [
+        ("PATCH", "/v1/me", {"displayName": "New Name", "email": "new@example.org"}),
+        ("PUT", "/v1/me/password", {"newPassword": "newpass123"}),
+        ("GET", "/v1/library/revision", None),
+    ]

@@ -27,37 +27,38 @@ description: Карта кодовой базы KWhale для LLM-агента �
 app/
 ├── main.py             # FastAPI entrypoint, lifespan, CORS, error handlers, /healthz
 ├── config.py           # env-настройки, validate_security(), SOURCE_PROXY_*
-├── auth.py             # scrypt-пароли, access JWT (15m) + refresh rotation (30d), invite-only
+├── auth.py             # scrypt-пароли, access JWT (15m) + refresh rotation (30d), invite-only, сброс сессий
 ├── httpcore.py         # пулы httpx, per-host rate limiter, SOURCE_PROXY_*
-├── schema.sql          # схема таблиц + pgvector
+├── schema.sql          # схема Postgres + pgvector + 23 FK-индекса для cascade GC
 ├── public_share.py     # публичный SSR роутер /share/* (OG-карточки, TTL 7д)
-├── connectors/         # 9 источников — детали в скилле kwhale-connectors
-│   ├── base.py hybrids.py __init__.py
-│   └── icm | yandex_direct (+yandex) | soundcloud_direct (+soundcloud) | ytm_direct (+ytmusic) | deezer | zvuk | vk | qobuz | tidal + dash | deezer_crypto | qobuz_creds | ytdlp_helper
+├── connectors/         # публичный контракт: base.py, dash.py, __init__.py (загрузчик оверлея)
+├── connectors_local/   # gitignored локальный оверлей 9 адаптеров (синхронизируется отдельно при деплое)
 ├── services/
 │   ├── search_service.py   # fan-out, first-wave (1.5с) vs wait=true (8с) + upsert + search_cache
-│   ├── stream_service.py   # локальный Range / проксирование / DASH+HLS сборка / Deezer дешифровка
-│   ├── downloader.py       # asyncio-очередь download_jobs
+│   ├── stream_service.py   # локальный Range / проксирование / DASH+HLS сборка / Deezer дешифровка + bypass Edge
+│   ├── downloader.py       # asyncio-очередь download_jobs + content_mismatch + neighbor fallback
 │   ├── manual.py           # ручные загрузки и _dropbox/ (fingerprint → upsert → finalize)
 │   ├── enrichment.py       # предложения обогащения метаданных загруженных треков
 │   ├── dedup.py            # ISRC + normalized(artist+title)+duration ±2с (ICM > quality)
-│   ├── normalize.py tagging.py providers.py (iTunes/Genius/Musixmatch)
+│   ├── normalize.py tagging.py providers.py (iTunes/Genius/Musixmatch) # normalize + защита коллаб/групп в artist_tokens
 │   ├── playlists.py favorites.py library.py collections.py albums.py artists.py
-│   ├── share_service.py share_card.py gc.py maintenance.py repair.py quality.py releases.py
-│   └── rec/                # рекомендательный движок (scoring, profile, candidates, mixes, llm, stats, queue)
-├── v1/                 # публичный контракт /v1 (auth, catalog, search, playlists, share, misc, uploads, images) + admin
+│   ├── share_service.py share_card.py source_accounts.py
+│   ├── gc.py maintenance.py repair.py quality.py releases.py
+│   │   # gc: батчевое удаление LIMIT 500 + statement_timeout=120s; maintenance: ICM keepalive + VK 6h refresh
+│   └── rec/                # рекомендательный движок (scoring_profiles, profile, candidates, mixes, llm, stats, queue)
+├── v1/                 # публичный контракт /v1 (auth, me/password, library/revision, catalog, search, playlists, share, misc, uploads, images) + admin (цензура, юзеры, качество/дубли)
 ├── mcp_rec.py          # MCP рекомендаций (stdio: python -m app.mcp_rec)
-├── indexer.py          # Essentia DSP + тегирование (python -m app.indexer --enqueue --once)
+├── indexer.py          # Essentia DSP (.opus сначала через ffmpeg) + опциональный импорт essentia + text embeddings
 └── tests/              # pytest против изолированной тестовой БД (kwhale_test)
 ```
 
 Ключевые факты сервера:
-- API-контракт: `kwhale-android/api/openapi.yaml` (**56 paths, 64 schemas**, OpenAPI 3.1). `test_contract.py` контролирует расхождения с роутерами; подробный разбор ручек для агента — в скиллах `kwhale-api` и `kwhale-ops`.
-- Однопоточный `http://127.0.0.1:19001/v1` (или адрес пользовательского прод-прокси): обложки и потоки проксируются через один origin без 302 наружу.
+- API-контракт: `kwhale-android/api/openapi.yaml` (**59 paths, 67 schemas**, OpenAPI 3.1). Раздельные `@router.get`/`@router.head` на `/v1/tracks/{id}/stream` (чтобы OpenAPI без warning); `test_contract.py` контролирует расхождения с роутерами; подробный разбор ручек для агента — в скиллах `kwhale-api` и `kwhale-ops`.
+- Однопоточный `http://<host>/v1`: обложки и потоки проксируются через один origin без 302 наружу.
 - Команды сервера:
   - Тесты: `cd kwhale-v3/server && .venv/bin/python -m pytest tests -q` (только в `kwhale_test`, никогда не писать тесты в боевую БД).
   - Линтеры: `.venv/bin/ruff check app tests` и `.venv/bin/python -m mypy ...`.
-  - Админские CLI: `python -m app.repair --dry-run` (слияние дублей), `python -m app.quality --scan`, `python -m app.indexer --enqueue --once`.
+  - Админские CLI: `python -m app.repair --dry-run` (`--split-artists`), `python -m app.quality --scan`, `python -m app.indexer --enqueue --once`.
 
 ## Android-клиент: `kwhale-android/`
 
@@ -66,23 +67,26 @@ core/model/     # чистые JVM-модели (Track, Album, Artist, Playlist)
 core/design/    # KwhaleTheme (M3, Dark/Light/AMOLED/Monet, 129 акцентов, VK Sans)
 core/player/    # PlaybackState (чистый JVM)
 core/network/   # KwhaleApi, ApiClient (refresh-on-401), HostPolicyInterceptor, DTO
-app/            # UI (Compose), Media3Player + PlaybackService, DownloadWorker, Glance Widget
+app/            # UI (Compose, QueuePagerSync, AccountEditDialog), Media3Player + PlaybackService (лайк/deeplink в уведомлении, X-Bypass-Edge ретрай), WorkManager загрузки, Glance Widget
 api/            # openapi.yaml + mock (Prism)
 ```
 
-- Пакет `org.dueattendant149.kwhale`. `debug` URL по умолчанию указывает на LAN-dev хост; `release` URL настраивается при сборке через `BuildConfig.API_BASE_URL` в `app/build.gradle.kts`.
-- Проверки: `JAVA_HOME=<path-to-jdk17> ./gradlew :app:testDebugUnitTest :core:network:testDebugUnitTest --no-daemon -Dorg.gradle.workers.max=2`.
+- Пакет `org.dueattendant149.kwhale` (актуальный клиент с diff-синком `/v1/library/revision`, инкрементальным merge, свайп-переключением через `HorizontalPager` + `graphicsLayer`, сменой профиля/пароля и cloud CI/Release workflows). `debug` URL по умолчанию указывает на dev-хост; `release` URL настраивается при сборке через `BuildConfig.API_BASE_URL` в `app/build.gradle.kts`.
+- Проверки: `JAVA_HOME=<path-to-jdk17> ./gradlew :app:testDebugUnitTest :core:network:testDebugUnitTest --no-daemon -Dorg.gradle.workers.max=2`. (При ограниченной ОЗУ релизную сборку и R8 лучше гонять в облачном GitHub Actions `release.yml`, локально лишь переподписывая `apksigner` при необходимости).
 
 ## Агент-слой: `agent/`
 
 ```text
 kwhale_agent/
-├── playlists/        # standalone парсеры: base|yandex|soundcloud|ytm|vk|textlist|ytdlp_fallback
-├── bridge.py         # async HTTP-мост в /v1 API (auth/refresh, search?wait=true, playlists CRUD, uploads, mixes, shares)
-├── importer.py       # параллельный матч (ISRC + duration + fallback) → создание/дозапись плейлиста
+├── playlists/        # standalone парсеры: base|yandex|soundcloud|ytm|vk (вкл. F12/al_audio)|textlist|ytdlp_fallback
+├── bridge.py         # async HTTP-мост в /v1 API (auth/refresh, /me, search?wait=true, playlists/library CRUD/order/revision, uploads, mixes, shares)
+├── importer.py       # параллельный матч (ISRC + duration + fallback) + plan_order_sync → создание/дозапись/порядок плейлиста и избранного
 └── mcp_server.py     # stdio MCP kwhale-agent (python -m kwhale_agent.mcp_server / kwhale-agent-mcp)
-scripts/smoke_playlists.py   # read-only smoke парсеров
-tests/                       # 36 изолированных юнит-тестов без сети и БД
+scripts/
+├── smoke_playlists.py   # read-only smoke парсеров
+├── vk_f12_export.js     # DevTools F12 выгрузка треков/порядка из VK
+└── sync_vk_order.py     # синхронизация порядка треков Избранного/плейлиста из выгрузки VK
+tests/                       # изолированные юнит-тесты без сети и БД (pytest -q)
 skills/                      # переносимый пак скиллов: kwhale-api, kwhale-ops, kwhale-codebase, kwhale-connectors, kwhale-proxy
 ```
 
@@ -102,6 +106,6 @@ skills/                      # переносимый пак скиллов: kwh
   - При пересоздании docker-сетей с внешним reverse-proxy проверять подключение прокси-контейнера к compose-сети стека. Подробный runbook (если доступен в репозитории проекта): `docs/OPS_AND_RECOVERY.md`.
 - Одна правка — одна задача — прогон релевантных тестов (`kwhale-v3/server` строго в `kwhale_test`).
 - Обязательная синхронизация `release/` (см. также `kwhale-v3/AGENTS.md`):
-  - изменения в `kwhale-v3/server/` → синхронизировать `release/server/`;
+  - изменения в `kwhale-v3/server/` (включая gitignored `connectors_local/`) → синхронизировать `release/server/`;
   - изменения в `agent/` → синхронизировать `release/agent/`, симлинки `release/.opencode/skills/`, архив `release/agent.zip`, при необходимости `release/README.md` и `release/kwhale`.
-- Секреты (`.env`, токены источников, пароли пользователей) никогда не коммитить и не логировать; старые имена стороннего бренда в код не возвращать.
+- Секреты (`.env`, токены/куки источников, пароли, ключи подписи и приватные IP) никогда не коммитить в публичные репо и не логировать; старые имена стороннего бренда в код не возвращать.

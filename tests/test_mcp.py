@@ -89,3 +89,22 @@ async def test_reorder_library_tracks_tool():
 
     res = await mcp_server.reorder_library_tracks(["20", "10"])
     assert res == {"updated": 2, "matched": 2, "total": 2}
+
+
+@pytest.mark.asyncio
+async def test_update_profile_and_library_revision_tools():
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/v1/me" and request.method == "PATCH":
+            return httpx.Response(200, json={"id": "1", "displayName": "Alice", "email": "alice@example.org"})
+        if request.url.path == "/v1/library/revision" and request.method == "GET":
+            return httpx.Response(200, json={"tracksRevision": 9, "totalTracks": 42})
+        return httpx.Response(404)
+
+    b = KwhaleBridge(base_url="https://music.example.org/v1", token="T")
+    b._http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    mcp_server._bridge = b
+
+    prof = await mcp_server.update_profile(display_name="Alice", email="alice@example.org")
+    assert prof["displayName"] == "Alice"
+    rev = await mcp_server.get_library_revision()
+    assert rev == {"tracksRevision": 9, "totalTracks": 42}

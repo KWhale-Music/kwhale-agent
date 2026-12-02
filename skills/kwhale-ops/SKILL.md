@@ -20,6 +20,7 @@ description: Операционный регламент LLM-агента пов
 | `login(email, password, base_url?)` | вход по URL инстанса, email и паролю (в памяти сессии, без правки env) |
 | `logout()` | отзыв refresh-токена и очистка сессии в памяти |
 | `kwhale_status()` | health + config + активный `baseUrl` + текущий пользователь `/v1/me` |
+| `update_profile(display_name?, email?)` | смена отображаемого имени и/или email пользователя (`PATCH /v1/me`) |
 
 ### Парсинг и перенос внешних плейлистов
 | Тулза | Назначение |
@@ -62,6 +63,8 @@ description: Операционный регламент LLM-агента пов
 | `upload_track(file_path, title?, artist?, album?)` | загрузка локального аудиофайла (`<=100MB`) в библиотеку (`POST /v1/uploads/tracks`) |
 | `manage_enrichments(action="list|confirm|reject", proposal_id?)` | просмотр и подтверждение/отклонение обогащения загруженных треков |
 | `list_library(section="tracks|playlists|albums|history", limit=50, query?)` | чтение лайков, плейлистов, альбомов и истории пользователя |
+| `get_library_revision()` | лёгкая проверка `tracksRevision` / `collectionsRevision` и счётчиков библиотеки (`/v1/library/revision`) |
+| `reorder_library_tracks(track_ids)` | синхронизация/перестановка порядка лайкнутых треков в библиотеке (`PUT /v1/library/tracks/order`) |
 | `list_mixes()`, `get_mix_tracks(mix_id, limit=40)`, `prompt_mix(prompt, size=40)` | персональные и промпт-миксы |
 | `create_share_link(kind, entity_id)` | публичная короткая ссылка `/share/s/<id>` на `track|album|artist` |
 
@@ -87,7 +90,9 @@ description: Операционный регламент LLM-агента пов
    - Если трека нет ни в одном источнике — предложи загрузить локальный аудиофайл через `upload_track`.
 6. По запросу пользователя вызови `like_playlist_tracks(playlist_id)` для кеширования треков в библиотеку сервера.
 
-### Сценарий C — Редактирование существующих плейлистов и загрузка файлов
+### Сценарий C — Редактирование плейлистов, порядка библиотеки, профиля и загрузка файлов
 - Перед `delete_playlist`, массовым `remove_track_from_playlist` или `reorder_playlist_tracks` сначала прочти актуальное состояние через `get_playlist(playlist_id)` и подтверди деструктивные изменения у пользователя.
+- Для синхронизации порядка лайкнутой библиотеки (например, по выгрузке из VK `scripts/vk_f12_export.js`) используй `scripts/sync_vk_order.py` или `reorder_library_tracks(track_ids)`, предварительно сверив ревизию через `get_library_revision()`.
+- Для обновления имени профиля или привязки email используй `update_profile(...)`.
 - После `upload_track(file_path, ...)` проверь `manage_enrichments("list")` и согласуй подтверждение предложенных метаданных с пользователем.
 - Не вызывай массово `download_track(..., mode="library")` на сотнях треков без спроса пользователя.

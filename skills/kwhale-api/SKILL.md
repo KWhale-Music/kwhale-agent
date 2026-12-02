@@ -37,7 +37,8 @@ description: Самодостаточный HTTP-протокол KWhale Core v1
 ### Профиль и сервис
 - `GET /v1/health` → `{"status":"ok"}` (без auth — используй первой проверкой доступности URL)
 - `GET /v1/config` → лимиты (`maxPlaylistTracks`, `maxUploadBytes`, `eventBatchSize`) и `media.supportedFormats`
-- `GET /v1/me`, `PATCH /v1/me` `{"displayName": "..."}` → профиль `User`
+- `GET /v1/me`, `PATCH /v1/me` `{"displayName"?, "email"?}` (`409` если email занят) → профиль `User`; `PUT /v1/me/password` `{"newPassword": "..."}` (`204`, смена пароля с сохранением текущей сессии)
+- `GET /v1/app-release/latest`, `GET /v1/app-release/apk` (с `Range`) → метаданные и APK клиента для in-app обновления (единый origin, нужен `Bearer`)
 
 ### Поиск каталога (критический параметр `wait=true`)
 - `GET /v1/search?q=<query>&type=all|tracks|albums|artists|playlists|mixes&limit=<1..100>&wait=true`
@@ -82,9 +83,10 @@ description: Самодостаточный HTTP-протокол KWhale Core v1
 - `GET /v1/albums/{id}`, `/albums/{id}/tracks`, `PUT/DELETE /albums/{id}/like`, `PUT /albums/{id}/tracks/like` (`202`)
 - `GET /v1/artists/{id}`, `/artists/{id}/albums`, `/artists/{id}/tracks` (все известные треки в БД), `/artists/{id}/top-tracks`, `POST/GET /artists/{id}/sync`, `PUT/DELETE /artists/{id}/like`
 - `GET /v1/home`
-- `GET /v1/library/tracks?cursor=&limit=&sort=default|added|title|artist&q=`, `PUT /v1/library/tracks/order` `{"trackIds": [...]}`, `GET /v1/library/playlists`, `GET /v1/library/albums`
+- `GET /v1/library/tracks?cursor=&limit=&sort=default|added|title|artist&q=`, `PUT /v1/library/tracks/order` `{"trackIds": [...]}`, `GET /v1/library/revision` (ревизия и счётчики для diff-синка без полной перекачки), `GET /v1/library/playlists`, `GET /v1/library/albums`
 - `GET /v1/history`, `DELETE /v1/history` (`204`)
 - `GET /v1/recommendations/top-artists|genres|onboarding`, `PUT /v1/recommendations/onboarding`
+- `GET/PUT /v1/scoring/profiles/{label}` (параметры скоринга рекомендаций; запись — только admin)
 - `GET /v1/mixes`, `GET /v1/mixes/{mixId}/tracks`, `POST /v1/mixes/prompt` `{"prompt", "size"?: 40, "llmApiKey"?, "llmEndpoint"?, "llmModel"?}`
 - `POST /v1/share` `{"kind": "track|album|artist", "id": "..."}` → `ShareLink` (`shareUrl`, `cardUrl`, `deepLink`, `platforms`); `GET /v1/share/{shareId}`
 - `GET /v1/images/{imageId}?size=xs|sm|md|lg|original` (обложки)

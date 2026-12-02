@@ -5,9 +5,7 @@ description: Полное руководство по коннекторам и�
 
 # Коннекторы KWhale — эталонное руководство
 
-Коннектор = адаптер музыкального сервиса-источника. Всё протокольное знание
-живёт в `kwhale-v3/server/app/connectors/` — по файлу на источник. Сервисные
-слои (search/stream/downloader) не знают протоколов.
+Коннектор = адаптер музыкального сервиса-источника. В публичном `kwhale-v3/server/app/connectors/` лежит контракт (`base.py`, `dash.py`, `__init__.py`), а реализации сервисных адаптеров подгружаются лениво из gitignored-оверлея `app/connectors_local/` (`connectors_local.register_all()`). Сервисные слои (`search`/`stream`/`downloader`) не знают протоколов.
 
 ## 1. Контракт: `connectors/base.py`
 
@@ -79,15 +77,16 @@ def get_connector(name): ...
   `httpcore.CHROME_UA`. ВАЖНО: тянуть httpcore из коннекторов — верхний уровень
   приложения, циклов нет; сервисы из коннекторов импортировать ВНУТРИ функций.
 - **Кэш**: `services.search_service.cache_get/cache_put(key, connector, ttl_hours)` —
-  TTL-кэш в таблице `search_cache`; использовать для ленивых fetch альбомов и т.п.
+  TTL-кэш в таблице `search_cache`; использовать для ленивых fetch альбомов и т.п. (health/keepalive-пинг коннектора вызывать с `use_cache=False`, чтобы не засорять кэш).
 - **Секреты**: `services/source_accounts.py` — `SOURCE_SPECS` (label, auth-форма
-  `cookie|token|password|env`, поля, справка → поднимается в `/admin`),
+  `cookie|token|password|env`, опциональные поля, пошаговые `instructions`, справка → поднимается в `/admin`),
   `save_account` шифрует через `services/secrets.py` (AES-GCM, ключ
   `ACCOUNTS_ENC_KEY`). Секреты НИКОГДА не пишутся в логи/код — в логах URL
   обрезаются через `_safe_url` / strip query.
 - **Аккаунты**: `enabled_connectors()` — какие источники участвуют в поиске
   (включает админ через `/admin`). `connect()` возвращает `AccountState` с
   `payload_updates` (новые токены/cookies) — сервис пересохраняет их сам.
+- **Fallback загрузчика**: если привязанный источник не найден или отклонён проверкой длительности `content_mismatch` (`±30с`, помечается `available=FALSE`), `services/downloader.py` автоматически вызывает `_try_neighbor_sources()` через `search_service._fan_out()` (фильтр по названию, первому артисту и длительности, сортировка по `quality_tier`), проверяет файл и сохраняет новый источник в `track_sources`.
 
 ## 4. Stream-хуки (трансформы)
 
@@ -98,7 +97,7 @@ def get_connector(name): ...
    `connector.assemble_stream(info, part_path)` — коннектор сам решает КАК.
    - Tidal (`dash_concat`): `dash.assemble_concat(self.name, info, dest)` —
      data-uri/BTS/MPD манифест → список сегментов → `fetch_concat`.
-   - SoundCloud (`hls_concat`): тот же `assemble_concat` с `segment_urls`.
+   - SoundCloud (`hls_concat`): `from app.connectors import dash` (`dash.assemble_concat` с `segment_urls`).
    - VK (`vk_hls`): ffmpeg-сборка HLS (`_download_hls_ffmpeg`).
 2. Иначе `_proxy_response` стримит URL; если `connector.stream_decoder(info, url)`
    возвращает объект с `.process(chunk, abs_offset)` — каждый чанк проходит через
@@ -107,17 +106,17 @@ def get_connector(name): ...
 
 ## 5. Cookbook по источникам
 
-| Источник | Файл | Auth | Протокол / грабли |
+| Источник | Файл (в `connectors_local/`) | Auth | Протокол / грабли |
 |---|---|---|---|
-| ICM | icm.py | Partner API key (env) | byicloud.online Partner API = Apple Music; всегда mp3 320 (LOSSLESS-флаг игнорируется); обязателен keepalive раз в сутки (`ICM_KEEPALIVE_HOURS`) |
+| ICM | icm.py | Partner API key (env) | Partner API; всегда mp3 320 (LOSSLESS-флаг игнорируется); обязателен keepalive (`use_cache=False`, fallback запроса) раз в сутки (`ICM_KEEPALIVE_HOURS`); возможен `content_mismatch` длительности (загрузчик переключается на соседние сервисы) |
 | Яндекс | yandex_direct.py (+yandex.py fallback=lib) | OAuth-токен | прямой HTTP + HMAC `get-file-info`; ISRC не отдаёт; FLAC только с Plus; канонич. имя `yandex` |
-| SoundCloud | soundcloud_direct.py (+soundcloud.py fallback=yt-dlp) | client_id (скрейпится из JS-бандлов sndcdn.com — перебирать ВСЕ бандлы!) | api-v2; стримы = HLS AAC (m3u8 → сегменты); токен из env протухает — fallback yt-dlp |
-| YouTube Music | ytm_direct.py (поиск) + ytmusic.py (стримы yt-dlp) | — | InnerTube WEB_REMIX; n-param подпись НЕ расшифровываем (нужен внешний sig-сервис) — стримы через yt-dlp; AAC ~128k потолок |
-| Deezer | deezer.py + deezer_crypto.py | cookie `arl` | gw-light (`search.music` → TRACK_TOKEN) + `media.get_url` → CDN URL `...#<SNG_ID>`; байты BF_CBC_STRIPE (Blowfish, каждый 3-й блок 2048B — `StripeDecryptor`); FLAC нужен Hi-Fi |
+| SoundCloud | soundcloud_direct.py (+soundcloud.py fallback=yt-dlp) | client_id (скрейпится из JS-бандлов — перебирать ВСЕ) | api-v2; стримы = HLS AAC (`app.connectors.dash.assemble_concat`); токен из env протухает — fallback yt-dlp |
+| YouTube Music | ytm_direct.py (поиск) + ytmusic.py (стримы yt-dlp) | — | InnerTube WEB_REMIX; n-param подпись НЕ расшифровываем — стримы через yt-dlp; AAC ~128k потолок |
+| Deezer | deezer.py + deezer_crypto.py | cookie `arl` | `deezer.getUserData` выдаёт `api_token` (`checkForm`) **и session-cookie `sid`** — оба обязательны в `_gw()` (при `VALID_TOKEN_REQUIRED` обновить пару под `asyncio.Lock`); `search.music` требует `filter="TRACK"`, `output="TRACK"` (список в `results["data"]`); CDN URL `...#<SNG_ID>`, шифр `BF_CBC_STRIPE`; на бесплатном `arl` отдаёт только MP3 128 (`MP3_320`/`FLAC` → `403`) |
 | Звук | zvuk.py | email/пароль | GraphQL поиск/batch + tiny REST; FLAC в MP4 (`.m4a`); free = MP3 128 |
-| VK | vk.py | cookies `p`+`remixnttpid` → токены | `api.vk.ru/method/*`; SITE-токен через `act=web_token`; MUSIC/CALLS-токены best-effort (TODO verify); url стрима может быть `.m3u8` → `vk_hls` ffmpeg-сборка; альбомы/артисты без MUSIC-токена — пусто |
-| Qobuz | qobuz.py + qobuz_creds.py | аккаунт (app_id/secret скрейпятся из play.qobuz.com bundle.js) | `api.json/0.2` + `request_sig` (md5); стриминг только с подпиской (гейт) |
-| Tidal | tidal.py + dash.py | OAuth2 refresh token (client_id без секрета, scope r_usr w_usr) | `openapi.tidal.com/v2` JSON:API; `playbackinfo` → base64 манифест (MPD/BTS) → `dash_concat`; поиск/ISRC без Premium, стрим — Premium; DASH-сборка в dash.py |
+| VK | vk.py | `token` (`vk1.a...`) **или** `cookies` (`JSON` Cookie-Editor / `cookies.txt` `#HttpOnly_` / cURL / `cookie:`) | 3 режима работы: (1) `api.vk.ru/method/*` по `access_token`; (2) продление `web_token` раз в 6 ч при наличии кук `login.vk.ru`; (3) долгоживущая веб-сессия `vk.ru` (`remixnsid` + `remixsid` из JSON-экспорта Cookie-Editor) через `al_audio.php` (`load_section` поиск, `act=track`, `reload_audio`) с прямыми потоками (`mp3`/`aac`); не-VK домены и протухшие куки отсекаются при сохранении |
+| Qobuz | qobuz.py + qobuz_creds.py | аккаунт (app_id/secret скрейпятся из bundle.js) | `api.json/0.2` + `request_sig` (md5); стриминг только с подпиской (гейт) |
+| Tidal | tidal.py + dash.py | OAuth2 refresh token | `openapi.tidal.com/v2` JSON:API; `playbackinfo` → base64 манифест (MPD/BTS) → `dash_concat`; поиск/ISRC без Premium, стрим — Premium |
 
 ## 6. Паттерны (обязательные)
 

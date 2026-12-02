@@ -31,18 +31,21 @@ YouTube Music, VK, списки текстом/CSV/M3U, fallback через `yt-
 - **Standalone-парсеры плейлистов** — без зависимости от сервера; публичные плейлисты
   Яндекс Музыки (с редиректами и догидрацией >150 треков), SoundCloud `api-v2`
   (со скрейпом `client_id` и редиректами `on.soundcloud.com`), YouTube Music InnerTube,
-  VK `audio.get`, простые списки `Artist - Title`, CSV Exportify/Spotify, M3U/M3U8
-  и универсальный fallback через `yt-dlp` с опциональным прокси.
+  VK (`audio.get`, F12-экспорт `scripts/vk_f12_export.js`, `al_audio` / HTML-дампы),
+  простые списки `Artist - Title`, CSV Exportify/Spotify, M3U/M3U8 и универсальный fallback
+  через `yt-dlp` с опциональным прокси.
 - **Умный импортёр** — параллельный матчинг треков (ISRC + длительность + текстовый
-  fallback) в новый или существующий плейлист, с `dry_run`.
-- **Редактирование кода** — скилл `kwhale-codebase` даёт LLM карту сервера, Android-клиента
-  и агент-слоя, команды сборки/тестов и инварианты. Агент может менять код, а не только
-  управлять библиотекой.
+  fallback) в новый или существующий плейлист, а также точная синхронизация порядка
+  (`scripts/sync_vk_order.py`, `reorder_library_tracks`, `reorder_playlist_tracks`), с `dry_run`.
+- **Редактирование кода** — скилл `kwhale-codebase` даёт LLM карту сервера (оверлей
+  `connectors_local/`, OpenAPI `59 paths`), Android-клиента и агент-слоя, команды сборки/тестов
+  и инварианты. Агент может менять код, а не только управлять библиотекой.
 - **Создание коннекторов** — скилл `kwhale-connectors` — полное руководство по контракту,
-  регистрации, стримам, секретам и тестам. Достаточно, чтобы написать коннектор под любой
-  сервис с нуля.
-- **MCP-сервер** (`python -m kwhale_agent.mcp_server`) — ~30 тулз: auth, CRUD плейлистов,
-  поиск по каталогу, лайки, загрузки, аплоады, миксы, шеринг-ссылки.
+  `connectors_local/`, стримам, auth/fallback-рецептам (VK, Deezer, ICM и др.), секретам
+  и тестам. Достаточно, чтобы написать или отладить коннектор с нуля.
+- **MCP-сервер** (`python -m kwhale_agent.mcp_server`) — auth и профиль (`update_profile`),
+  CRUD и порядок плейлистов/библиотеки, поиск по каталогу, проверка ревизии (`get_library_revision`),
+  лайки, загрузки, аплоады, миксы и шеринг-ссылки.
 - **Переносимый пак скиллов** — `kwhale-api` (сырой `/v1` протокол, работает без MCP),
   `kwhale-ops` (операционные сценарии), `kwhale-codebase`, `kwhale-connectors`,
   `kwhale-proxy` (sing-box / проксирование источников).
@@ -83,14 +86,15 @@ python3 -m venv .venv
 
 ## MCP-тулзы
 
-- **Auth и инфо:** `login`, `logout`, `kwhale_status`
+- **Auth и инфо:** `login`, `logout`, `kwhale_status`, `update_profile`
 - **Парсинг и перенос плейлистов:** `list_supported_platforms`, `detect_playlist_platform`,
   `parse_playlist`, `parse_track_list`, `import_playlist_to_profile` (`dry_run`)
 - **CRUD плейлистов:** `list_playlists`, `get_playlist` (полная пагинация >200 треков),
   `create_playlist`, `update_playlist`, `delete_playlist`, `add_tracks_to_playlist`,
   `remove_track_from_playlist`, `reorder_playlist_tracks`, `like_playlist_tracks`
-- **Каталог и загрузки:** `search_tracks` (`wait=true`), `get_track_details`, `like_track`,
-  `download_track`, `download_status`, `upload_track`, `manage_enrichments`, `list_library`
+- **Каталог, библиотека и загрузки:** `search_tracks` (`wait=true`), `get_track_details`,
+  `like_track`, `list_library`, `get_library_revision`, `reorder_library_tracks`,
+  `download_track`, `download_status`, `upload_track`, `manage_enrichments`
 - **Миксы и шеринг:** `list_mixes`, `get_mix_tracks`, `prompt_mix`, `create_share_link`
 
 ## Структура
@@ -101,6 +105,7 @@ kwhale_agent/
 ├── bridge.py            # async HTTP-мост в /v1 API
 ├── importer.py          # параллельный матч (ISRC + duration + fallback)
 └── mcp_server.py        # stdio MCP-сервер
+scripts/                 # утилиты (smoke_playlists.py, vk_f12_export.js, sync_vk_order.py)
 skills/                  # переносимый пак скиллов для любого LLM-агента
 tests/                   # изолированный тест-стенд без сети и БД
 ```

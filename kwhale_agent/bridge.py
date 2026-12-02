@@ -180,8 +180,25 @@ class KwhaleBridge:
     async def me(self) -> dict:
         return await self._request("GET", "/me") or {}
 
-    async def update_profile(self, display_name: str) -> dict:
-        return await self._request("PATCH", "/me", json={"displayName": display_name}) or {}
+    async def update_profile(
+        self,
+        display_name: str | None = None,
+        *,
+        email: str | None = None,
+    ) -> dict:
+        payload: dict[str, str] = {}
+        if display_name is not None and display_name.strip():
+            payload["displayName"] = display_name.strip()
+        if email is not None and email.strip():
+            payload["email"] = email.strip()
+        if not payload:
+            raise BridgeError("provide at least one of display_name or email")
+        return await self._request("PATCH", "/me", json=payload) or {}
+
+    async def change_password(self, new_password: str) -> None:
+        if len(new_password or "") < 8:
+            raise BridgeError("new_password must be at least 8 characters")
+        await self._request("PUT", "/me/password", json={"newPassword": new_password})
 
     # ── catalog / search ────────────────────────────────────────────────
 
@@ -441,6 +458,9 @@ class KwhaleBridge:
             )
             or {}
         )
+
+    async def library_revision(self) -> dict:
+        return await self._request("GET", "/library/revision") or {}
 
     async def list_mixes(self) -> list[dict]:
         out = await self._request("GET", "/mixes") or {}

@@ -112,6 +112,20 @@ async def kwhale_status() -> dict:
     return out
 
 
+@mcp.tool()
+async def update_profile(display_name: str = "", email: str = "") -> dict:
+    """Update the signed-in user's displayName and/or email via PATCH /v1/me."""
+    bridge = _get_bridge()
+    try:
+        await _ensure_auth(bridge)
+        return await bridge.update_profile(
+            display_name=display_name or None,
+            email=email or None,
+        )
+    except Exception as e:  # noqa: BLE001
+        return _brief(e)
+
+
 # ── external playlist parsing & import ──────────────────────────────────────
 
 
@@ -453,6 +467,17 @@ async def list_library(section: str = "tracks", limit: int = 50, query: str = ""
     try:
         await _ensure_auth(bridge)
         return await bridge.list_library(section, limit=limit, query=query or None)
+    except Exception as e:  # noqa: BLE001
+        return _brief(e)
+
+
+@mcp.tool()
+async def get_library_revision() -> dict:
+    """Lightweight check for tracksRevision/collectionsRevision and library counts (/v1/library/revision)."""
+    bridge = _get_bridge()
+    try:
+        await _ensure_auth(bridge)
+        return await bridge.library_revision()
     except Exception as e:  # noqa: BLE001
         return _brief(e)
 
