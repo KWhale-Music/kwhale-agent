@@ -221,3 +221,26 @@ async def test_profile_update_password_and_library_revision():
         ("PUT", "/v1/me/password", {"newPassword": "newpass123"}),
         ("GET", "/v1/library/revision", None),
     ]
+
+
+@pytest.mark.asyncio
+async def test_search_forwards_mode_and_warm_stream():
+    seen = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((request.method, request.url.path, dict(request.url.params), dict(request.headers)))
+        if request.url.path == "/v1/search":
+            return httpx.Response(200, json={"tracks": [{"id": "9", "title": "Song", "artists": ["Art"]}]})
+        if request.url.path == "/v1/tracks/9/stream":
+            return httpx.Response(206, content=b"1234")
+        return httpx.Response(404)
+
+    b = _bridge_with_transport(handler)
+    items = await b.search("song", limit=5, wait=False, search_type="tracks", mode="local")
+    assert len(items) == 1 and items[0]["id"] == "9"
+    assert seen[0][2] == {"q": "song", "limit": "5", "type": "tracks", "mode": "local"}
+
+    ok = await b.warm_stream(9, byte_end=4096)
+    assert ok is True
+    assert seen[1][1] == "/v1/tracks/9/stream"
+    assert seen[1][3].get("range") == "bytes=0-4096"

@@ -209,10 +209,13 @@ class KwhaleBridge:
         *,
         wait: bool = True,
         search_type: str = "all",
+        mode: str = "default",
     ) -> list[dict]:
         params: dict[str, Any] = {"q": query, "limit": limit}
         if search_type and search_type != "all":
             params["type"] = search_type
+        if mode and mode != "default":
+            params["mode"] = mode
         if wait:
             params["wait"] = "true"
         out = await self._request("GET", "/search", params=params)
@@ -225,6 +228,18 @@ class KwhaleBridge:
             names = [a.get("name", "") if isinstance(a, dict) else str(a) for a in artists]
             normalized.append({**t, "artists": [n for n in names if n]})
         return normalized
+
+    async def warm_stream(self, track_id: int | str, *, byte_end: int = 65535) -> bool:
+        """Warm the server stream cache for `track_id` with a small Range request."""
+        try:
+            r = await self._send(
+                "GET",
+                f"/tracks/{track_id}/stream",
+                headers={"Range": f"bytes=0-{max(1024, int(byte_end))}"},
+            )
+            return r.status_code in (200, 206)
+        except Exception:  # noqa: BLE001 — speculative prefetch must never fail playback
+            return False
 
     async def get_track(self, track_id: int | str) -> dict:
         return await self._request("GET", f"/tracks/{track_id}") or {}
