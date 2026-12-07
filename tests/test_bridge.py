@@ -244,3 +244,37 @@ async def test_search_forwards_mode_and_warm_stream():
     assert ok is True
     assert seen[1][1] == "/v1/tracks/9/stream"
     assert seen[1][3].get("range") == "bytes=0-4096"
+
+
+@pytest.mark.asyncio
+async def test_auth_lock_coalesces_concurrent_401_and_stream_link():
+    import asyncio
+
+    refresh_calls = 0
+    rotated_callbacks: list[tuple[str, str]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal refresh_calls
+        if request.url.path == "/v1/auth/refresh":
+            refresh_calls += 1
+            return httpx.Response(200, json={"accessToken": "tok_new", "refreshToken": "rt_new"})
+        auth_hdr = request.headers.get("authorization", "")
+        if auth_hdr != "Bearer tok_new":
+            return httpx.Response(401, json={"detail": "expired"})
+        if request.url.path == "/v1/tracks/42/stream-link":
+            return httpx.Response(
+                200,
+                json={"url": "https://music.example/v1/tracks/42/stream?exp=9&sig=s", "path": "/v1/tracks/42/stream", "exp": 9, "sig": "s"},
+            )
+        return httpx.Response(200, json={"ok": True})
+
+    b = _bridge_with_transport(handler)
+    b.token = "tok_old"
+    b.refresh_token = "rt_old"
+    b._on_tokens_updated = lambda at, rt: rotated_callbacks.append((at, rt))
+
+    r1, r2 = await asyncio.gather(b.get_stream_link(42, ttl=600), b.health())
+    assert refresh_calls == 1
+    assert rotated_callbacks == [("tok_new", "rt_new")]
+    assert r1["sig"] == "s"
+    assert r2 == {"ok": True}

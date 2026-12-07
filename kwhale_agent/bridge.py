@@ -11,8 +11,10 @@ be supplied at runtime by the user via MCP login() / bridge.configure().
 
 from __future__ import annotations
 
+import asyncio
 import os
 import uuid
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -46,6 +48,7 @@ class KwhaleBridge:
         password: str | None = None,
         token: str | None = None,
         refresh_token: str | None = None,
+        on_tokens_updated: Callable[[str, str], None] | None = None,
     ):
         env_url = normalize_base_url(os.environ.get("KWHALE_BASE_URL"))
         arg_url = normalize_base_url(base_url)
@@ -55,6 +58,8 @@ class KwhaleBridge:
         self.password = password if password is not None else (os.environ.get("KWHALE_PASSWORD") or "")
         self.token = token or ""
         self.refresh_token = refresh_token or ""
+        self._on_tokens_updated = on_tokens_updated
+        self._auth_lock = asyncio.Lock()
         self._http = httpx.AsyncClient(timeout=30.0)
 
     def configure(
@@ -91,22 +96,28 @@ class KwhaleBridge:
     async def _send(self, method: str, path: str, **kw: Any) -> httpx.Response:
         headers = dict(kw.pop("headers", {}))
         retry_ok = kw.pop("auth_retry", True)  # internal flag, never reaches httpx
-        if self.token and "Authorization" not in headers:
-            headers["Authorization"] = f"Bearer {self.token}"
+        used_token = self.token
+        if used_token and "Authorization" not in headers:
+            headers["Authorization"] = f"Bearer {used_token}"
         url = f"{self.base_url}{path}"
         r = await self._http.request(method, url, headers=headers, **kw)
         if r.status_code == 401 and retry_ok:
             refreshed = False
-            if self.refresh_token:
-                try:
-                    await self.refresh()
+            async with self._auth_lock:
+                # If a sibling task already rotated the token while we waited, reuse it.
+                if self.token and self.token != used_token:
                     refreshed = True
-                except BridgeError:
-                    self.refresh_token = ""
-                    self.token = ""
-            if not refreshed and self.email and self.password:
-                await self.login()
-                refreshed = True
+                else:
+                    if self.refresh_token:
+                        try:
+                            await self._refresh_unlocked()
+                            refreshed = True
+                        except BridgeError:
+                            self.refresh_token = ""
+                            self.token = ""
+                    if not refreshed and self.email and self.password:
+                        await self._login_unlocked()
+                        refreshed = True
             if refreshed:
                 return await self._send(method, path, auth_retry=False, **kw)
         if r.status_code >= 400:
@@ -137,7 +148,7 @@ class KwhaleBridge:
 
     # ── auth & profile ──────────────────────────────────────────────────
 
-    async def login(self) -> dict:
+    async def _login_unlocked(self) -> dict:
         if not self.email or not self.password:
             raise BridgeError("no credentials: pass email/password to login() or set KWHALE_EMAIL/KWHALE_PASSWORD")
         out = await self._request(
@@ -149,9 +160,15 @@ class KwhaleBridge:
         data = out or {}
         self.token = data.get("accessToken") or data.get("access_token") or ""
         self.refresh_token = data.get("refreshToken") or data.get("refresh_token") or ""
+        if self._on_tokens_updated and (self.token or self.refresh_token):
+            self._on_tokens_updated(self.token, self.refresh_token)
         return data
 
-    async def refresh(self) -> dict:
+    async def login(self) -> dict:
+        async with self._auth_lock:
+            return await self._login_unlocked()
+
+    async def _refresh_unlocked(self) -> dict:
         if not self.refresh_token:
             raise BridgeError("no refresh token")
         out = await self._request(
@@ -164,7 +181,13 @@ class KwhaleBridge:
         self.token = data.get("accessToken") or data.get("access_token") or ""
         if data.get("refreshToken") or data.get("refresh_token"):
             self.refresh_token = data.get("refreshToken") or data.get("refresh_token") or ""
+        if self._on_tokens_updated and (self.token or self.refresh_token):
+            self._on_tokens_updated(self.token, self.refresh_token)
         return data
+
+    async def refresh(self) -> dict:
+        async with self._auth_lock:
+            return await self._refresh_unlocked()
 
     async def logout(self) -> None:
         rt = self.refresh_token
@@ -240,6 +263,17 @@ class KwhaleBridge:
             return r.status_code in (200, 206)
         except Exception:  # noqa: BLE001 — speculative prefetch must never fail playback
             return False
+
+    async def get_stream_link(self, track_id: int | str, *, ttl: int = 3600) -> dict[str, Any]:
+        """Request a signed streaming URL (`GET /v1/tracks/{id}/stream-link`)."""
+        return (
+            await self._request(
+                "GET",
+                f"/tracks/{track_id}/stream-link",
+                params={"ttl": int(ttl)},
+            )
+            or {}
+        )
 
     async def get_track(self, track_id: int | str) -> dict:
         return await self._request("GET", f"/tracks/{track_id}") or {}
