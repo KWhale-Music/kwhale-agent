@@ -1,11 +1,12 @@
 [project]
 name = "kwhale-agent"
-version = "0.2.0"
-description = "KWhale agent layer: standalone playlist parsers, kwhale API bridge, MCP server, portable LLM skills"
+version = "0.3.0"
+description = "KWhale agent repository: User/Playlist MCP & skills + Dev/Codebase indexer, repo maps, knowledge base, and Layer 2 overlay scaffolder"
 requires-python = ">=3.11"
 dependencies = [
     "httpx[socks]>=0.27",
     "fastmcp>=2.0",
+    "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]
@@ -14,6 +15,8 @@ dev = ["pytest>=8", "pytest-asyncio>=0.23"]
 
 [project.scripts]
 kwhale-agent-mcp = "kwhale_agent.mcp_server:main"
+kwhale-dev = "kwhale_agent.dev.cli:main"
+kwhale-dev-mcp = "kwhale_agent.dev.mcp_server:main"
 
 [build-system]
 requires = ["setuptools>=68"]

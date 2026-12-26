@@ -1,0 +1,385 @@
+# Layer 1 (Public Portable) Documentation Ownership Manifest
+# Used by `kwhale-dev targets`, `kwhale-dev subsystem`, and `kwhale-dev verify`.
+
+documents:
+  - doc: agent/knowledge/INDEX.md
+    layer: public
+    doc_type: index
+    owns:
+      - "agent/knowledge/docs-manifest.yaml"
+    guidance: "Update index table when adding/removing knowledge docs."
+
+  - doc: agent/knowledge/architecture.md
+    layer: public
+    doc_type: spec
+    owns:
+      - "kwhale-v3/server-rs/Cargo.toml"
+      - "kwhale-android/settings.gradle.kts"
+    guidance: "Update ecosystem architecture and cross-repo invariants."
+
+  - doc: agent/knowledge/api-contract.md
+    layer: public
+    doc_type: contract
+    rebuild_maps: true
+    owns:
+      - "kwhale-android/api/openapi.yaml"
+      - "kwhale-v3/server-rs/crates/kwhale-api/src/dto.rs"
+      - "kwhale-v3/server-rs/crates/kwhale-api/src/error.rs"
+      - "kwhale-v3/server-rs/crates/kwhale-api/src/middleware.rs"
+    guidance: "Update wire contract rules, RFC 7807 errors, or /v1 /share /embed protocol changes, then run rebuild-maps."
+
+  - doc: agent/knowledge/symptoms.md
+    layer: public
+    doc_type: playbook
+    owns:
+      - "agent/knowledge/symptoms.md"
+    guidance: "Append newly discovered bug-symptom -> file/symbol/test mappings via `kwhale-dev append --kind symptom`."
+
+  - doc: agent/knowledge/connectors-playbook.md
+    layer: public
+    doc_type: playbook
+    rebuild_maps: true
+    owns:
+      - "kwhale-v3/server-rs/crates/kwhale-connectors/**"
+    guidance: "Update public Connector trait, HttpCore, ExternalConnector (connectors.d/*.toml), or source_accounts specs."
+
+  - doc: agent/knowledge/rust/workspace.md
+    layer: public
+    doc_type: spec
+    rebuild_maps: true
+    owns:
+      - "kwhale-v3/server-rs/Cargo.toml"
+      - "kwhale-v3/server-rs/Dockerfile*"
+      - "kwhale-v3/server-rs/.cargo/**"
+    guidance: "Update crate layout, unsafe policy, or Rust build/test commands, then run rebuild-maps."
+
+  - doc: agent/knowledge/rust/api-routes.md
+    layer: public
+    doc_type: spec
+    rebuild_maps: true
+    owns:
+      - "kwhale-v3/server-rs/crates/kwhale-api/**"
+    guidance: "Update route groups, extractors, serializers, search/share/embed/admin handlers, then run rebuild-maps."
+
+  - doc: agent/knowledge/rust/db-schema.md
+    layer: public
+    doc_type: spec
+    rebuild_maps: true
+    owns:
+      - "kwhale-v3/server/app/schema.sql"
+      - "kwhale-v3/server-rs/crates/kwhale-db/**"
+    guidance: "Update table ownership, advisory lock migrations, or test-DB guard docs, then run rebuild-maps."
+
+  - doc: agent/knowledge/rust/auth-media-stream.md
+    layer: public
+    doc_type: spec
+    owns:
+      - "kwhale-v3/server-rs/crates/kwhale-core/**"
+      - "kwhale-v3/server-rs/crates/kwhale-media/**"
+    guidance: "Update auth/JWT/dedup/search-rank or streaming/download/transcode/lossless/GC behavior."
+
+  - doc: agent/knowledge/rust/recommendations.md
+    layer: public
+    doc_type: spec
+    owns:
+      - "kwhale-v3/server-rs/crates/kwhale-rec/**"
+      - "kwhale-v3/server-rs/dsp/**"
+    guidance: "Update indexer stages, DSP sidecar, candidate generation, scoring, mixes, tagger, or weekly releases."
+
+  - doc: agent/knowledge/rust/replacement-dsp.md
+    layer: public
+    doc_type: spec
+    owns:
+      - "kwhale-v3/server-rs/crates/kwhale-replacement/**"
+    guidance: "Update replacement v3 engine, GigaAM FFI child process, Soulseek adapters, night window, or verifier thresholds."
+
+  - doc: agent/knowledge/rust/cli-ops.md
+    layer: public
+    doc_type: runbook
+    owns:
+      - "kwhale-v3/server-rs/crates/kwhale-server/**"
+      - "kwhale-v3/server-rs/crates/kwhale-cli/**"
+      - "kwhale-v3/server-rs/docs/SHADOW_RUN_AND_CUTOVER.md"
+    guidance: "Update kwhale-server roles, kwhale-cli subcommands, kwhale.toml schema, or shadow-tee/DR flow."
+
+  - doc: agent/knowledge/android/architecture.md
+    layer: public
+    doc_type: spec
+    rebuild_maps: true
+    owns:
+      - "kwhale-android/build.gradle.kts"
+      - "kwhale-android/settings.gradle.kts"
+      - "kwhale-android/gradle/libs.versions.toml"
+      - "kwhale-android/compose_compiler_config.conf"
+      - "kwhale-android/core/model/**"
+      - "kwhale-android/app/src/main/java/org/dueattendant149/kwhale/KwhaleApp.kt"
+      - "kwhale-android/app/src/main/java/org/dueattendant149/kwhale/MainActivity.kt"
+      - "kwhale-android/app/src/main/java/org/dueattendant149/kwhale/AuthActivity.kt"
+      - "kwhale-android/app/src/main/java/org/dueattendant149/kwhale/SettingsStore.kt"
+    guidance: "Update Android module graph, dependency versions, startup wiring, or core:model types."
+
+  - doc: agent/knowledge/android/network-auth.md
+    layer: public
+    doc_type: spec
+    rebuild_maps: true
+    owns:
+      - "kwhale-android/core/network/**"
+    guidance: "Update KwhaleApi methods, ApiClient retries/streaming, HostPolicy/AuthInterceptor, or Keystore TokenStore."
+
+  - doc: agent/knowledge/android/player-cache-offline.md
+    layer: public
+    doc_type: spec
+    owns:
+      - "kwhale-android/core/player/**"
+      - "kwhale-android/app/src/main/java/org/dueattendant149/kwhale/player/**"
+      - "kwhale-android/app/src/main/java/org/dueattendant149/kwhale/data/**"
+      - "kwhale-android/app/src/main/java/org/dueattendant149/kwhale/download/**"
+      - "kwhale-android/app/src/main/java/org/dueattendant149/kwhale/analytics/**"
+    guidance: "Update Media3 playback, QueuePlanner, PlaybackCache, ReplacedTrackStore, offline downloads, or EventTracker."
+
+  - doc: agent/knowledge/android/ui-m3-widget.md
+    layer: public
+    doc_type: spec
+    rebuild_maps: true
+    owns:
+      - "kwhale-android/core/design/**"
+      - "kwhale-android/app/src/main/java/org/dueattendant149/kwhale/ui/**"
+      - "kwhale-android/app/src/main/java/org/dueattendant149/kwhale/widget/**"
+    guidance: "Update M3 Expressive design system, screens/sheets, LazyKeys, PlayerPalette, or Glance 1.2 widget."
+
+  - doc: agent/knowledge/android/testing-release.md
+    layer: public
+    doc_type: runbook
+    owns:
+      - "kwhale-android/app/src/main/java/org/dueattendant149/kwhale/update/**"
+      - "kwhale-android/app/src/test/**"
+      - "kwhale-android/core/*/src/test/**"
+    guidance: "Update Android test suite map, AppUpdater flow, or release signing rules."
+
+  - doc: agent/knowledge/desktop.md
+    layer: public
+    doc_type: spec
+    rebuild_maps: true
+    owns:
+      - "kwhale-desktop/**"
+    guidance: "Keep desktop crates, audio proxy, and Slint/Adwaita/Qt overview accurate."
+
+  - doc: agent/knowledge/discord.md
+    layer: public
+    doc_type: spec
+    rebuild_maps: true
+    owns:
+      - "kwhale-discord/**"
+    guidance: "Keep Discord bot playback/Lavalink/auth/playlist cache overview accurate."
+
+  - doc: agent/knowledge/maps/rust-crates.md
+    layer: public
+    doc_type: map
+    rebuild_maps: true
+    owns:
+      - "kwhale-v3/server-rs/crates/*/Cargo.toml"
+    guidance: "Auto-generated; run `kwhale-dev rebuild-maps`."
+
+  - doc: agent/knowledge/maps/api-routes.md
+    layer: public
+    doc_type: map
+    rebuild_maps: true
+    owns:
+      - "kwhale-v3/server-rs/crates/kwhale-api/src/lib.rs"
+      - "kwhale-android/core/network/src/main/kotlin/org/dueattendant149/kwhale/network/KwhaleApi.kt"
+    guidance: "Auto-generated; run `kwhale-dev rebuild-maps`."
+
+  - doc: agent/knowledge/maps/db-schema.md
+    layer: public
+    doc_type: map
+    rebuild_maps: true
+    owns:
+      - "kwhale-v3/server/app/schema.sql"
+    guidance: "Auto-generated; run `kwhale-dev rebuild-maps`."
+
+  - doc: agent/knowledge/maps/android-modules.md
+    layer: public
+    doc_type: map
+    rebuild_maps: true
+    owns:
+      - "kwhale-android/app/src/main/**"
+      - "kwhale-android/core/*/src/main/**"
+    guidance: "Auto-generated; run `kwhale-dev rebuild-maps`."
+
+  - doc: agent/knowledge/maps/desktop-discord.md
+    layer: public
+    doc_type: map
+    rebuild_maps: true
+    owns:
+      - "kwhale-desktop/crates/*/Cargo.toml"
+      - "kwhale-discord/kwhale_discord/**"
+    guidance: "Auto-generated; run `kwhale-dev rebuild-maps`."
+
+subsystems:
+  rust-workspace:
+    title: "Rust Backend Workspace & Build (`kwhale-v3/server-rs`)"
+    layer: public
+    aliases: ["rust", "cargo", "crates", "build", "workspace"]
+    doc: "agent/knowledge/rust/workspace.md"
+    code_paths:
+      - "kwhale-v3/server-rs/Cargo.toml"
+      - "kwhale-v3/server-rs/crates/"
+    test_command: "cd kwhale-v3/server-rs && CARGO_BUILD_JOBS=4 cargo test --workspace --lib"
+    invariants:
+      - "unsafe_code = deny workspace-wide; ONLY kwhale-replacement/src/gigaam_ffi.rs allows unsafe."
+      - "kwhale-db embeds kwhale-v3/server/app/schema.sql via include_str! — Docker build context must be repo root."
+
+  rust-api:
+    title: "Rust HTTP API, Routes, Share & Embed (`kwhale-api`)"
+    layer: public
+    aliases: ["api", "axum", "routes", "http", "share", "embed", "admin", "webui"]
+    doc: "agent/knowledge/rust/api-routes.md"
+    code_paths:
+      - "kwhale-v3/server-rs/crates/kwhale-api/src/lib.rs"
+      - "kwhale-v3/server-rs/crates/kwhale-api/src/routes/"
+    test_command: "cd kwhale-v3/server-rs && CARGO_BUILD_JOBS=4 cargo test -p kwhale-api"
+    invariants:
+      - "Single origin: media/image URLs never point to external CDNs; always /v1/tracks/{id}/stream* and /v1/images/{id}."
+      - "All /v1 errors return RFC 7807 application/problem+json; IDs are strings; camelCase JSON."
+
+  rust-db:
+    title: "PostgreSQL Schema & Migrations (`kwhale-db` + `schema.sql`)"
+    layer: public
+    aliases: ["db", "postgres", "sql", "schema", "migrations", "pgvector"]
+    doc: "agent/knowledge/rust/db-schema.md"
+    code_paths:
+      - "kwhale-v3/server/app/schema.sql"
+      - "kwhale-v3/server-rs/crates/kwhale-db/src/"
+    test_command: "cd kwhale-v3/server-rs && CARGO_BUILD_JOBS=4 cargo test -p kwhale-db"
+    invariants:
+      - "Integration tests MUST pass assert_test_db_url (refuses database named 'kwhale')."
+      - "Schema bootstrap uses PostgreSQL advisory lock SCHEMA_ADVISORY_LOCK_KEY = 748_210_033."
+
+  rust-media:
+    title: "Core Auth, Dedup, Search Rank & Media/Streaming (`kwhale-core` + `kwhale-media`)"
+    layer: public
+    aliases: ["auth", "jwt", "stream", "download", "transcode", "opus", "lossless", "gc", "images", "dedup", "search", "upsert"]
+    doc: "agent/knowledge/rust/auth-media-stream.md"
+    code_paths:
+      - "kwhale-v3/server-rs/crates/kwhale-core/src/"
+      - "kwhale-v3/server-rs/crates/kwhale-media/src/"
+    test_command: "cd kwhale-v3/server-rs && CARGO_BUILD_JOBS=4 cargo test -p kwhale-core -p kwhale-media --lib"
+    invariants:
+      - "Refresh tokens rotate on every use; old token hash is revoked immediately."
+      - "GC never deletes tracks pinned by favorites, playlists, downloads, or active replacement jobs."
+      - "Stream responses support HTTP Range (206) and preserve Cache-Control / X-Audio-Representation headers."
+
+  rust-rec:
+    title: "Recommendations, Indexer & Essentia DSP Sidecar (`kwhale-rec` + `dsp`)"
+    layer: public
+    aliases: ["rec", "recommendations", "mixes", "indexer", "dsp", "essentia", "scoring", "weekly", "embeddings", "llm"]
+    doc: "agent/knowledge/rust/recommendations.md"
+    code_paths:
+      - "kwhale-v3/server-rs/crates/kwhale-rec/src/"
+      - "kwhale-v3/server-rs/dsp/kwhale_dsp.py"
+    test_command: "cd kwhale-v3/server-rs && CARGO_BUILD_JOBS=4 cargo test -p kwhale-rec --lib"
+    invariants:
+      - "Essentia DSP runs out-of-process in dsp/kwhale_dsp.py claiming index_jobs(kind='dsp')."
+      - "System recommendation playlists use source='recommendation' and is_system=true."
+
+  rust-replacement:
+    title: "Replacement Pipeline v3, GigaAM FFI & Soulseek (`kwhale-replacement`)"
+    layer: public
+    aliases: ["replacement", "gigaam", "soulseek", "slskd", "censorship", "verifier", "night", "quality_scan", "wrong_version"]
+    doc: "agent/knowledge/rust/replacement-dsp.md"
+    code_paths:
+      - "kwhale-v3/server-rs/crates/kwhale-replacement/src/"
+    test_command: "cd kwhale-v3/server-rs && CARGO_BUILD_JOBS=4 cargo test -p kwhale-replacement --lib"
+    invariants:
+      - "GigaAM FFI runs in short-lived child process `kwhale-server gigaam-encode` so VRAM is released 100% on exit."
+      - "When REPLACEMENT_NIGHT_ENABLED=true, queued jobs are gated by the configured night window."
+      - "Successful track replacement increments library revision and records replacedTracks for client cache eviction."
+
+  rust-connectors:
+    title: "Public Connector Contract & Drop-in External Transport (`kwhale-connectors`)"
+    layer: public
+    aliases: ["connectors", "httpcore", "proxy", "dash", "external", "source_accounts"]
+    doc: "agent/knowledge/connectors-playbook.md"
+    code_paths:
+      - "kwhale-v3/server-rs/crates/kwhale-connectors/src/"
+    test_command: "cd kwhale-v3/server-rs && CARGO_BUILD_JOBS=4 cargo test -p kwhale-connectors"
+    invariants:
+      - "Public mirror contains ONLY contract/httpcore/dash/external — never kwhale-connectors-local."
+      - "Per-source proxy routing uses SOURCE_PROXY_<NAME> -> SOURCE_PROXY_DEFAULT -> VPN_PROXY."
+
+  rust-cli:
+    title: "Server Binary Roles & L2 Deployment CLI (`kwhale-server` + `kwhale-cli`)"
+    layer: public
+    aliases: ["cli", "kwhale-cli", "kwhale-server", "shadow", "shadow-tee", "kwhale.toml", "migrate", "backup", "restore"]
+    doc: "agent/knowledge/rust/cli-ops.md"
+    code_paths:
+      - "kwhale-v3/server-rs/crates/kwhale-server/src/"
+      - "kwhale-v3/server-rs/crates/kwhale-cli/src/"
+    test_command: "cd kwhale-v3/server-rs && CARGO_BUILD_JOBS=4 cargo test -p kwhale-cli"
+    invariants:
+      - "kwhale restore restores into staging DB `kwhale_restore` first and swaps atomically."
+      - "kwhale.toml and rendered .env are written with mode 0600."
+
+  android-network:
+    title: "Android Network, Single-Origin & Encrypted Auth (`:core:network`)"
+    layer: public
+    aliases: ["android-net", "okhttp", "token", "tokenstore", "authinterceptor", "hostpolicy", "kwhaleapi"]
+    doc: "agent/knowledge/android/network-auth.md"
+    code_paths:
+      - "kwhale-android/core/network/src/"
+    test_command: "cd kwhale-android && ./gradlew :core:network:test --max-workers=2"
+    invariants:
+      - "HostPolicyInterceptor blocks any request outside configured API origin."
+      - "AuthInterceptor serializes refresh so concurrent 401s do not double-rotate refresh tokens."
+      - "Network errors NEVER clear TokenStore; only explicit 401 refresh rejection logs out."
+
+  android-player:
+    title: "Android Media3 Player, Cache, Offline & ReplacedTracks (`:core:player` + `:app`)"
+    layer: public
+    aliases: ["android-player", "media3", "exoplayer", "cache", "offline", "downloads", "queue", "replacedtracks", "prefetch"]
+    doc: "agent/knowledge/android/player-cache-offline.md"
+    code_paths:
+      - "kwhale-android/core/player/src/"
+      - "kwhale-android/app/src/main/java/org/dueattendant149/kwhale/player/"
+      - "kwhale-android/app/src/main/java/org/dueattendant149/kwhale/data/"
+      - "kwhale-android/app/src/main/java/org/dueattendant149/kwhale/download/"
+    test_command: "cd kwhale-android && ./gradlew :core:player:test :app:testDebugUnitTest --max-workers=2"
+    invariants:
+      - "Downloads are keyed by stable Track ID, never by stream URL."
+      - "On replacedTracks from /v1/library/revision, evict PlaybackCache and add X-Bypass-Edge: 1 via ReplacedTrackStore for 14 days."
+
+  android-ui-widget:
+    title: "Android M3 Expressive UI & Glance 1.2 Widget (`:core:design` + `:app`)"
+    layer: public
+    aliases: ["android-ui", "compose", "m3", "expressive", "widget", "glance", "theme", "palette", "screens", "sheets"]
+    doc: "agent/knowledge/android/ui-m3-widget.md"
+    code_paths:
+      - "kwhale-android/core/design/src/"
+      - "kwhale-android/app/src/main/java/org/dueattendant149/kwhale/ui/"
+      - "kwhale-android/app/src/main/java/org/dueattendant149/kwhale/widget/"
+    test_command: "cd kwhale-android && ./gradlew :core:design:test :app:testDebugUnitTest --max-workers=2"
+    invariants:
+      - "Glance widget uses SizeMode.Exact pure Material You 3-button layout with stateless Preferences state."
+      - "Every LazyColumn/LazyRow item uses stable non-colliding keys via LazyKeys.kt."
+
+  desktop:
+    title: "KWhale Linux Desktop Client (`kwhale-desktop`)"
+    layer: public
+    aliases: ["slint", "adwaita", "qt", "flatpak", "mpris"]
+    doc: "agent/knowledge/desktop.md"
+    code_paths:
+      - "kwhale-desktop/crates/"
+    test_command: "cd kwhale-desktop && CARGO_BUILD_JOBS=4 cargo test --workspace"
+    invariants:
+      - "Audio playback uses local HTTP cache proxy (kwhale-audio/src/cache_proxy.rs) with single-origin /v1."
+
+  discord:
+    title: "KWhale Discord Bot (`kwhale-discord`)"
+    layer: public
+    aliases: ["bot", "lavalink", "voice"]
+    doc: "agent/knowledge/discord.md"
+    code_paths:
+      - "kwhale-discord/kwhale_discord/"
+    test_command: "cd kwhale-discord && .venv/bin/pytest -q"
+    invariants:
+      - "Requests compat=1 signed streams via /v1/tracks/{id}/stream-link for Lavalink compatibility."

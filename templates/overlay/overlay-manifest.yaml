@@ -1,0 +1,79 @@
+# Layer 2 (Local Instance Overlay) ownership manifest
+# Loaded automatically by `kwhale-dev` alongside `agent/knowledge/docs-manifest.yaml`.
+
+documents:
+  - doc: README.md
+    layer: local
+    doc_type: index
+    owns:
+      - "overlay-manifest.yaml"
+    guidance: "Update Layer 2 overview when adding or removing local overlay docs."
+
+  - doc: connectors-local/CONNECTORS_LOCAL.md
+    layer: local
+    doc_type: spec
+    rebuild_maps: true
+    owns:
+      - "kwhale-v3/server-rs/crates/kwhale-connectors-local/**"
+      - "kwhale-v3/connectors.d/**"
+    guidance: "Document auth flow, proxy routing (SOURCE_PROXY_*), stream quirks, and traps for each private source."
+
+  - doc: infra/EDGE_INFRASTRUCTURE.md
+    layer: local
+    doc_type: runbook
+    owns:
+      - "kwhale-v3/docker-compose*.yml"
+    guidance: "Document reverse proxy, edge cache/bypass headers, DNS/TLS, and public routing rules."
+
+  - doc: infra/OPS_AND_RECOVERY.md
+    layer: local
+    doc_type: runbook
+    owns:
+      - "kwhale-v3/server-rs/docker-compose*.yml"
+      - "kwhale-v3/kwhale.toml"
+      - "kwhale-v3/scripts/**"
+    guidance: "Update compose services, host ports, GPU/Vulkan/slskd config, and backup/restore commands."
+
+  - doc: infra/BUILD_AND_RELEASES.md
+    layer: local
+    doc_type: runbook
+    owns:
+      - "kwhale-v3/.github/workflows/**"
+      - "kwhale-android/.github/workflows/**"
+      - "kwhale-desktop/.github/workflows/**"
+      - "release/**"
+    guidance: "Update CI workflows, release signing notes, and mirror sync steps."
+
+  - doc: decisions/DECISIONS_AND_INCIDENTS.md
+    layer: local
+    doc_type: log
+    owns:
+      - "kwhale-v3/server-rs/docs/adr/**"
+    guidance: "Append new ADR/decision/incident entries via `kwhale-dev append --kind incident|decision|adr`."
+
+subsystems:
+  connectors-local:
+    title: "Private Local Connectors (Layer 2)"
+    layer: local
+    aliases: ["local connectors", "deezer", "qobuz", "tidal", "vk", "yandex", "zvuk", "icm", "soundcloud", "ytmusic"]
+    doc: "{{overlay_rel}}/connectors-local/CONNECTORS_LOCAL.md"
+    code_paths:
+      - "kwhale-v3/server-rs/crates/kwhale-connectors-local/src/sources/"
+      - "kwhale-v3/server-rs/crates/kwhale-connectors-local/src/helpers/"
+    test_command: "cd kwhale-v3/server-rs && cargo test -p kwhale-connectors-local"
+    invariants:
+      - "kwhale-connectors-local is strictly gitignored and never exported to public mirror."
+      - "Every source registers via inventory::submit!(ConnectorFactory { .. }) and build.rs auto-discovery."
+
+  infra-prod:
+    title: "Instance Infrastructure & Ops (Layer 2)"
+    layer: local
+    aliases: ["deploy", "ops", "backup", "restore", "edge", "caddy", "slskd", "vulkan", "prod"]
+    doc: "{{overlay_rel}}/infra/OPS_AND_RECOVERY.md"
+    code_paths:
+      - "kwhale-v3/server-rs/docker-compose.rust.yml"
+      - "kwhale-v3/server-rs/crates/kwhale-cli/"
+    test_command: "kwhale doctor"
+    invariants:
+      - "Always take a verified pg_dump backup before schema migration or cutover."
+      - "Never commit .env, real tokens, or host-local compose overrides."
