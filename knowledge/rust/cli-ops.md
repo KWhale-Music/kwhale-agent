@@ -1,5 +1,5 @@
 ---
-verified_at: 2026-12-26 (server 85e7477)
+verified_at: 2026-12-29 (server ad37457 v3.0.0-beta.1)
 owns: kwhale-v3/server-rs/crates/kwhale-server/**, kwhale-v3/server-rs/crates/kwhale-cli/**, kwhale-v3/server-rs/docs/SHADOW_RUN_AND_CUTOVER.md
 breaks_if: меняются роли kwhale-server, подкоманды kwhale-cli, формат kwhale.toml или процедура DR/shadow-tee
 layer: public
@@ -35,11 +35,13 @@ doc_type: runbook
 | **Инициализация и конфиг** | `init`, `adopt` (импорт старого `.env`/`data/`), `apply`, `render`, `doctor` | `init.rs`, `adopt.rs`, `render.rs`, `doctor.rs` |
 | **Жизненный цикл стека** | `up`, `down` (сохраняет `pgdata`), `restart`, `status`, `logs`, `health`, `update` (с pre-backup), `uninstall` (`--purge-data` только явно) | `compose.rs` |
 | **БД и DR** | `migrate`, `backup` (custom-format `pg_dump` ≥ 1 MiB + проверка TOC), `restore` (восстановление в staging БД `kwhale_restore` → атомарный swap!) | `dr.rs` |
+| **Обновления (SemVer / GHCR / APK)** | `update [--check] [--only ...] [--channel ...] [--mode image\|source] [--version ...]` — pure-Rust SemVer 2.0.0, GHCR pull + `:prev` rollback, парсер AXML `AndroidManifest.xml` и SHA-256 стейджинг APK (секция `[updates]` в `kwhale.toml`) | `updater.rs`, `config.rs` |
 | **Модели и утилиты** | `models` (GigaAM артефакты и профили железа), `slskd-share` (хардлинк-витрина FLAC), `android-release`, `desktop-release` | `models.rs`, `slskd_share.rs`, `extras.rs` |
 
 ## 3. Compose-стек и Shadow Run
 
-- Основной Rust-стек: `kwhale-v3/server-rs/docker-compose.rust.yml` (сервисы: `postgres`, `api`, `downloader`, `indexer`, `dsp`, `slskd`, `replacement`).
+- Корневой `kwhale-v3/docker-compose.yml` по умолчанию запускает **Rust v3** (через параметризованные GHCR-образы `ghcr.io/kwhale-music/kwhale-{server,dsp,replacement}:<tag>`, legacy Python вынесен в `docker-compose.legacy-python.yml`).
+- Локальная сборка Rust-стека: `kwhale-v3/server-rs/docker-compose.rust.yml` (сервисы: `postgres`, `api`, `downloader`, `indexer`, `dsp`, `slskd`, `replacement`).
 - Теневой прогон перед cutover: `kwhale-v3/server-rs/docker-compose.shadow.yml` + runbook `kwhale-v3/server-rs/docs/SHADOW_RUN_AND_CUTOVER.md` (отдельная БД `kwhale_shadow`, `shadow-tee` с non-blocking mirroring и лимитом `max_inflight` / `shadow_timeout_ms`).
 - Продовая специфика конкретного хоста (IP, тома, GPU, Caddy/Edge) хранится строго в **Слое 2**: `<overlay>/infra/OPS_AND_RECOVERY.md`.
 

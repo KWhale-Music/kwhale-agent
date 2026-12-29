@@ -1,5 +1,5 @@
 ---
-verified_at: 2026-12-26 · server 85e7477 · android c8559be · desktop 31f0328 · discord dac09ae · agent 212862f
+verified_at: 2026-12-29 · server ad37457 · android 3869868 · desktop 623b076 · discord 154a2a7 · agent c71a9d6
 owns: kwhale-v3/server/app/schema.sql, kwhale-v3/server-rs/crates/kwhale-db/src/schema.rs
 breaks_if: добавляется таблица, колонка или materialized view в schema.sql
 layer: public

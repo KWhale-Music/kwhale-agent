@@ -1,5 +1,5 @@
 ---
-verified_at: 2026-12-26 (server 85e7477)
+verified_at: 2026-12-29 (server ad37457 v3.0.0-beta.1)
 owns: kwhale-v3/server-rs/crates/kwhale-replacement/**
 breaks_if: меняются алгоритм replacement v3, GigaAM FFI, Soulseek-адаптеры, ночное окно или пороги verifier
 layer: public
@@ -24,6 +24,7 @@ doc_type: spec
 | `verifier.rs` | Детерминированная аудио-верификация (`PARAMS_VERSION`, `Matrix2D`, `l2norm_rows`, `CurveParams`): сравнение фоновых SSL-эмбеддингов GigaAM (`GIGAAM_MIN_BG_COS`, `GIGAAM_QUALITY_MIN_BG_COS`) + корреляция басовой огибающей (`GIGAAM_MIN_BASS_CORR`) + длительность (`REPLACEMENT_WV_DUR_TOL_S`, `REPLACEMENT_Q_DUR_TOL_S`) |
 | `gigaam_ffi.rs` | **Единственный модуль с `unsafe` во всём workspace:** C ABI к `libtranscribe.so` (`LoadParams`, `SessParams`, `RunParams`, `run_encode_manifest`), чистый Rust WAV16 и `.npy`/`.npz` I/O |
 | `media_utils.rs` | `ffprobe_info`, `sha256_file`, `tail_rms_db` |
+| `scripts/kwhale-shazam` | Вспомогательный Shazam/AcoustID CLI (`RetryClient`, нормализация `socks5h://` → `socks5://` с `rdns=True` для `aiohttp_socks`), контур метаданных `wrong_metadata` (алиас legacy `bad_quality`) |
 
 ## 2. Ключевые инварианты
 

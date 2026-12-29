@@ -1,5 +1,5 @@
 ---
-verified_at: 2026-12-26 · server 85e7477 · android c8559be · desktop 31f0328 · discord dac09ae · agent 212862f
+verified_at: 2026-12-29 · server ad37457 · android 3869868 · desktop 623b076 · discord 154a2a7 · agent c71a9d6
 owns: kwhale-v3/server-rs/crates/kwhale-api/src/lib.rs, kwhale-android/api/openapi.yaml, KwhaleApi.kt
 breaks_if: добавляется, удаляется или переименовывается HTTP-роут в Axum или метод в KwhaleApi
 layer: public
@@ -19,11 +19,11 @@ doc_type: map
 | `GET` | `/v1/config` | `routes::health::v1_config` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/health.rs:20` | `KwhaleApi.config` (:466) |
 | `POST` | `/v1/auth/register` | `routes::auth::register` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/auth.rs:100` | `KwhaleApi.register` (:75) |
 | `POST` | `/v1/auth/login` | `routes::auth::login` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/auth.rs:227` | `KwhaleApi.login` (:90) |
-| `POST` | `/v1/auth/refresh` | `routes::auth::refresh` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/auth.rs:296` | — |
-| `POST` | `/v1/auth/logout` | `routes::auth::logout` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/auth.rs:341` | `KwhaleApi.logout` (:103) |
-| `GET` | `/v1/me` | `routes::auth::get_me` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/auth.rs:353` | `KwhaleApi.me` (:118) |
-| `PATCH` | `/v1/me` | `routes::auth::patch_me` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/auth.rs:357` | `KwhaleApi.updateMe` (:120) |
-| `PUT` | `/v1/me/password` | `routes::auth::change_my_password` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/auth.rs:411` | `KwhaleApi.changePassword` (:125) |
+| `POST` | `/v1/auth/refresh` | `routes::auth::refresh` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/auth.rs:301` | — |
+| `POST` | `/v1/auth/logout` | `routes::auth::logout` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/auth.rs:346` | `KwhaleApi.logout` (:103) |
+| `GET` | `/v1/me` | `routes::auth::get_me` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/auth.rs:358` | `KwhaleApi.me` (:118) |
+| `PATCH` | `/v1/me` | `routes::auth::patch_me` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/auth.rs:362` | `KwhaleApi.updateMe` (:120) |
+| `PUT` | `/v1/me/password` | `routes::auth::change_my_password` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/auth.rs:416` | `KwhaleApi.changePassword` (:125) |
 | `GET` | `/v1/tracks/{trackId}` | `routes::catalog::get_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:43` | `KwhaleApi.track` (:168) |
 | `GET` | `/v1/tracks/{trackId}/info` | `routes::catalog::get_track_info` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:55` | `KwhaleApi.trackInfo` (:169) |
 | `GET` | `/v1/tracks/{trackId}/stream-link` | `routes::catalog::get_track_stream_link` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:125` | `KwhaleApi.trackStreamLink` (:170) |
@@ -38,25 +38,25 @@ doc_type: map
 | `DELETE` | `/v1/search/history` | `routes::search::clear_history` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/search.rs:480` | `KwhaleApi.clearSearchHistory` (:164) |
 | `GET` | `/v1/tracks/{trackId}/lyrics` | `routes::catalog::get_lyrics` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:172` | `KwhaleApi.lyrics` (:378) |
 | `GET` | `/v1/tracks/{trackId}/similar` | `routes::recommendations::similar_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/recommendations.rs:408` | `KwhaleApi.similarTracks` (:172) |
-| `PUT` | `/v1/tracks/{trackId}/like` | `routes::catalog::like_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:201` | `KwhaleApi.like` (:336) |
-| `DELETE` | `/v1/tracks/{trackId}/like` | `routes::catalog::unlike_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:216` | `KwhaleApi.unlike` (:337) |
-| `PUT` | `/v1/tracks/{trackId}/dislike` | `routes::catalog::dislike_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:249` | `KwhaleApi.dislike` (:338) |
-| `DELETE` | `/v1/tracks/{trackId}/dislike` | `routes::catalog::undislike_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:270` | `KwhaleApi.undislike` (:339) |
-| `POST` | `/v1/tracks/{trackId}/censorship` | `routes::catalog::report_censorship` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:291` | `KwhaleApi.reportCensorship` (:342) |
-| `DELETE` | `/v1/tracks/{trackId}/censorship` | `routes::catalog::cancel_censorship` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:490` | `KwhaleApi.cancelCensorshipReport` (:360) |
-| `GET` | `/v1/albums/{albumId}` | `routes::catalog::get_album` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:574` | `KwhaleApi.album` (:174) |
-| `GET` | `/v1/albums/{albumId}/tracks` | `routes::catalog::get_album_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:596` | `KwhaleApi.albumTracks` (:175) |
-| `PUT` | `/v1/albums/{albumId}/like` | `routes::catalog::like_album` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:618` | `KwhaleApi.likeAlbum` (:305) |
-| `DELETE` | `/v1/albums/{albumId}/like` | `routes::catalog::unlike_album` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:642` | `KwhaleApi.unlikeAlbum` (:306) |
-| `PUT` | `/v1/albums/{albumId}/tracks/like` | `routes::catalog::like_album_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:656` | `KwhaleApi.likeAlbumTracks` (:313) |
-| `GET` | `/v1/artists/{artistId}` | `routes::catalog::get_artist` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:746` | `KwhaleApi.artist` (:181) |
-| `GET` | `/v1/artists/{artistId}/albums` | `routes::catalog::get_artist_albums` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:792` | `KwhaleApi.artistAlbums` (:182) |
-| `GET` | `/v1/artists/{artistId}/tracks` | `routes::catalog::get_artist_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:820` | `KwhaleApi.artistTracks` (:191) |
-| `GET` | `/v1/artists/{artistId}/top-tracks` | `routes::catalog::get_artist_top_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:845` | `KwhaleApi.artistTopTracks` (:188) |
-| `PUT` | `/v1/artists/{artistId}/like` | `routes::catalog::like_artist` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:870` | `KwhaleApi.likeArtist` (:309) |
-| `DELETE` | `/v1/artists/{artistId}/like` | `routes::catalog::unlike_artist` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:894` | `KwhaleApi.unlikeArtist` (:310) |
-| `POST` | `/v1/artists/{artistId}/sync` | `routes::catalog::sync_artist_now` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:946` | `KwhaleApi.syncArtist` (:197) |
-| `GET` | `/v1/artists/{artistId}/sync` | `routes::catalog::sync_artist_status` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:908` | `KwhaleApi.artistSyncStatus` (:200) |
+| `PUT` | `/v1/tracks/{trackId}/like` | `routes::catalog::like_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:258` | `KwhaleApi.like` (:336) |
+| `DELETE` | `/v1/tracks/{trackId}/like` | `routes::catalog::unlike_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:273` | `KwhaleApi.unlike` (:337) |
+| `PUT` | `/v1/tracks/{trackId}/dislike` | `routes::catalog::dislike_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:306` | `KwhaleApi.dislike` (:338) |
+| `DELETE` | `/v1/tracks/{trackId}/dislike` | `routes::catalog::undislike_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:327` | `KwhaleApi.undislike` (:339) |
+| `POST` | `/v1/tracks/{trackId}/censorship` | `routes::catalog::report_censorship` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:348` | `KwhaleApi.reportCensorship` (:342) |
+| `DELETE` | `/v1/tracks/{trackId}/censorship` | `routes::catalog::cancel_censorship` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:558` | `KwhaleApi.cancelCensorshipReport` (:360) |
+| `GET` | `/v1/albums/{albumId}` | `routes::catalog::get_album` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:642` | `KwhaleApi.album` (:174) |
+| `GET` | `/v1/albums/{albumId}/tracks` | `routes::catalog::get_album_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:664` | `KwhaleApi.albumTracks` (:175) |
+| `PUT` | `/v1/albums/{albumId}/like` | `routes::catalog::like_album` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:686` | `KwhaleApi.likeAlbum` (:305) |
+| `DELETE` | `/v1/albums/{albumId}/like` | `routes::catalog::unlike_album` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:710` | `KwhaleApi.unlikeAlbum` (:306) |
+| `PUT` | `/v1/albums/{albumId}/tracks/like` | `routes::catalog::like_album_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:724` | `KwhaleApi.likeAlbumTracks` (:313) |
+| `GET` | `/v1/artists/{artistId}` | `routes::catalog::get_artist` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:814` | `KwhaleApi.artist` (:181) |
+| `GET` | `/v1/artists/{artistId}/albums` | `routes::catalog::get_artist_albums` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:860` | `KwhaleApi.artistAlbums` (:182) |
+| `GET` | `/v1/artists/{artistId}/tracks` | `routes::catalog::get_artist_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:888` | `KwhaleApi.artistTracks` (:191) |
+| `GET` | `/v1/artists/{artistId}/top-tracks` | `routes::catalog::get_artist_top_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:913` | `KwhaleApi.artistTopTracks` (:188) |
+| `PUT` | `/v1/artists/{artistId}/like` | `routes::catalog::like_artist` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:1001` | `KwhaleApi.likeArtist` (:309) |
+| `DELETE` | `/v1/artists/{artistId}/like` | `routes::catalog::unlike_artist` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:1026` | `KwhaleApi.unlikeArtist` (:310) |
+| `POST` | `/v1/artists/{artistId}/sync` | `routes::catalog::sync_artist_now` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:1090` | `KwhaleApi.syncArtist` (:197) |
+| `GET` | `/v1/artists/{artistId}/sync` | `routes::catalog::sync_artist_status` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:1052` | `KwhaleApi.artistSyncStatus` (:200) |
 | `GET` | `/v1/home` | `routes::library::home` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/library.rs:45` | `KwhaleApi.home` (:135) |
 | `GET` | `/v1/library/tracks` | `routes::library::library_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/library.rs:96` | `KwhaleApi.libraryTracks` (:215) |
 | `PUT` | `/v1/library/tracks/order` | `routes::library::reorder_library_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/library.rs:185` | `KwhaleApi.reorderLibraryTracks` (:240) |
@@ -90,22 +90,22 @@ doc_type: map
 | `DELETE` | `/v1/playlists/{playlistId}/follow` | `routes::playlists::unfollow_playlist` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/playlists.rs:569` | `KwhaleApi.unfollowPlaylist` (:332) |
 | `POST` | `/v1/playlists/{playlistId}/cover` | `routes::playlists::upload_playlist_cover` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/playlists.rs:583` | `KwhaleApi.uploadPlaylistCover` (:482) |
 | `DELETE` | `/v1/playlists/{playlistId}/cover` | `routes::playlists::delete_playlist_cover` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/playlists.rs:661` | `KwhaleApi.deletePlaylistCover` (:491) |
-| `POST` | `/v1/uploads/tracks` | `routes::uploads::upload_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/uploads.rs:25` | `KwhaleApi.uploadTrack` (:493) |
-| `GET` | `/v1/uploads/enrichments` | `routes::uploads::list_enrichments` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/uploads.rs:164` | `KwhaleApi.enrichments` (:447) |
-| `POST` | `/v1/uploads/enrichments/{proposalId}/confirm` | `routes::uploads::confirm_enrichment` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/uploads.rs:203` | `KwhaleApi.confirmEnrichment` (:450) |
-| `POST` | `/v1/uploads/enrichments/{proposalId}/reject` | `routes::uploads::reject_enrichment` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/uploads.rs:295` | `KwhaleApi.rejectEnrichment` (:453) |
+| `POST` | `/v1/uploads/tracks` | `routes::uploads::upload_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/uploads.rs:46` | `KwhaleApi.uploadTrack` (:493) |
+| `GET` | `/v1/uploads/enrichments` | `routes::uploads::list_enrichments` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/uploads.rs:186` | `KwhaleApi.enrichments` (:447) |
+| `POST` | `/v1/uploads/enrichments/{proposalId}/confirm` | `routes::uploads::confirm_enrichment` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/uploads.rs:225` | `KwhaleApi.confirmEnrichment` (:450) |
+| `POST` | `/v1/uploads/enrichments/{proposalId}/reject` | `routes::uploads::reject_enrichment` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/uploads.rs:317` | `KwhaleApi.rejectEnrichment` (:453) |
 | `GET` | `/v1/images/{imageId}` | `routes::images::get_image` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/images.rs:39` | — |
 | `POST` | `/v1/share` | `routes::share::create_share` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/share.rs:617` | `KwhaleApi.createShare` (:472) |
 | `GET` | `/v1/share/{shareId}` | `routes::share::get_share_details` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/share.rs:650` | `KwhaleApi.shareDetails` (:479) |
-| `GET` | `/v1/app-release/latest` | `routes::releases::latest` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/releases.rs:18` | `KwhaleApi.appReleaseLatest` (:366) |
-| `GET` | `/v1/app-release/apk` | `routes::releases::apk` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/releases.rs:37` | — |
+| `GET` | `/v1/app-release/latest` | `routes::releases::latest` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/releases.rs:16` | `KwhaleApi.appReleaseLatest` (:366) |
+| `GET` | `/v1/app-release/apk` | `routes::releases::apk` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/releases.rs:35` | — |
 
 ### Admin API (`/admin/api`) (55 routes)
 
 | Method | Path | Rust Handler | Location | Android `KwhaleApi` |
 |---|---|---|---|---|
 | `GET` | `/admin/api/me` | `routes::admin_stage1::me` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin_stage1.rs:36` | — |
-| `GET` | `/admin/api/status` | `routes::admin::status` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:512` | — |
+| `GET` | `/admin/api/status` | `routes::admin::status` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:648` | — |
 | `GET` | `/admin/api/sources` | `routes::admin::list_sources` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:102` | — |
 | `GET` | `/admin/api/sources/vk/extension.zip` | `routes::admin::download_vk_extension` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:134` | — |
 | `GET` | `/admin/api/sources/vk/extension.xpi` | `routes::admin::download_vk_extension_xpi` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:146` | — |
@@ -121,44 +121,44 @@ doc_type: map
 | `POST` | `/admin/api/invites` | `routes::admin_stage1::create_invite` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin_stage1.rs:95` | — |
 | `DELETE` | `/admin/api/invites/{inviteId}` | `routes::admin_stage1::revoke_invite` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin_stage1.rs:129` | — |
 | `GET` | `/admin/api/users` | `routes::admin_stage1::list_users` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin_stage1.rs:146` | — |
-| `POST` | `/admin/api/users/{userId}/password` | `routes::admin::reset_user_password` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:445` | — |
-| `POST` | `/admin/api/users/{userId}/sessions/revoke` | `routes::admin::revoke_user_sessions` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:476` | — |
-| `GET` | `/admin/api/quality/overview` | `routes::admin::quality_overview` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:692` | — |
-| `GET` | `/admin/api/quality/tracks` | `routes::admin::quality_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:825` | — |
-| `GET` | `/admin/api/quality/scan` | `routes::admin::quality_scan_status` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:906` | — |
-| `POST` | `/admin/api/quality/rescan` | `routes::admin::quality_rescan` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:910` | — |
-| `POST` | `/admin/api/quality/redownload` | `routes::admin::quality_redownload` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1000` | — |
-| `POST` | `/admin/api/quality/reconcile` | `routes::admin::quality_reconcile` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1035` | — |
-| `POST` | `/admin/api/quality/auto-upgrade` | `routes::admin::quality_auto_upgrade` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1084` | — |
-| `POST` | `/admin/api/quality/delete` | `routes::admin::quality_delete` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1128` | — |
-| `POST` | `/admin/api/quality/tracks/{trackId}/replace` | `routes::admin::quality_replace_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1158` | — |
-| `GET` | `/admin/api/recommendations/overview` | `routes::admin::recommendations_overview` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1289` | — |
-| `POST` | `/admin/api/recommendations/refresh` | `routes::admin::recommendations_refresh` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1297` | — |
-| `POST` | `/admin/api/recommendations/weekly/run` | `routes::admin::recommendations_weekly_run` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1307` | — |
-| `POST` | `/admin/api/recommendations/explain-prompt` | `routes::admin::recommendations_explain_prompt` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1319` | — |
-| `GET` | `/admin/api/censorship` | `routes::admin::list_censorship_reports` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1367` | — |
-| `POST` | `/admin/api/censorship/{reportId}/resolve` | `routes::admin::resolve_censorship_report` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1432` | — |
-| `POST` | `/admin/api/censorship/{reportId}/replace` | `routes::admin::replace_censored_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1465` | — |
-| `GET` | `/admin/api/replacements/jobs` | `routes::admin::list_replacement_jobs` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1536` | — |
-| `GET` | `/admin/api/replacements/jobs/{jobId}` | `routes::admin::get_replacement_job_detail` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1597` | — |
-| `GET` | `/admin/api/replacements/jobs/{jobId}/image/{pairId}/{kind}` | `routes::admin::get_replacement_pair_image` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1778` | — |
-| `POST` | `/admin/api/replacements/jobs/{jobId}/approve` | `routes::admin::approve_replacement_job` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1816` | — |
-| `POST` | `/admin/api/replacements/jobs/{jobId}/reject` | `routes::admin::reject_replacement_job` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1865` | — |
-| `POST` | `/admin/api/replacements/jobs/{jobId}/retry` | `routes::admin::retry_replacement_job` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1885` | — |
-| `POST` | `/admin/api/replacements/versions/{versionId}/rollback` | `routes::admin::rollback_replacement_version` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1905` | — |
-| `POST` | `/admin/api/soulseek/search` | `routes::admin::diag_soulseek_search` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1936` | — |
-| `POST` | `/admin/api/soulseek/heal` | `routes::admin::heal_soulseek` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1966` | — |
-| `GET` | `/admin/api/replacements/metrics` | `routes::admin::get_replacement_metrics` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1997` | — |
+| `POST` | `/admin/api/users/{userId}/password` | `routes::admin::reset_user_password` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:566` | — |
+| `POST` | `/admin/api/users/{userId}/sessions/revoke` | `routes::admin::revoke_user_sessions` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:603` | — |
+| `GET` | `/admin/api/quality/overview` | `routes::admin::quality_overview` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:828` | — |
+| `GET` | `/admin/api/quality/tracks` | `routes::admin::quality_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:961` | — |
+| `GET` | `/admin/api/quality/scan` | `routes::admin::quality_scan_status` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1108` | — |
+| `POST` | `/admin/api/quality/rescan` | `routes::admin::quality_rescan` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1112` | — |
+| `POST` | `/admin/api/quality/redownload` | `routes::admin::quality_redownload` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1207` | — |
+| `POST` | `/admin/api/quality/reconcile` | `routes::admin::quality_reconcile` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1243` | — |
+| `POST` | `/admin/api/quality/auto-upgrade` | `routes::admin::quality_auto_upgrade` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1292` | — |
+| `POST` | `/admin/api/quality/delete` | `routes::admin::quality_delete` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1336` | — |
+| `POST` | `/admin/api/quality/tracks/{trackId}/replace` | `routes::admin::quality_replace_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1407` | — |
+| `GET` | `/admin/api/recommendations/overview` | `routes::admin::recommendations_overview` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1470` | — |
+| `POST` | `/admin/api/recommendations/refresh` | `routes::admin::recommendations_refresh` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1478` | — |
+| `POST` | `/admin/api/recommendations/weekly/run` | `routes::admin::recommendations_weekly_run` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1488` | — |
+| `POST` | `/admin/api/recommendations/explain-prompt` | `routes::admin::recommendations_explain_prompt` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1500` | — |
+| `GET` | `/admin/api/censorship` | `routes::admin::list_censorship_reports` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1548` | — |
+| `POST` | `/admin/api/censorship/{reportId}/resolve` | `routes::admin::resolve_censorship_report` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1620` | — |
+| `POST` | `/admin/api/censorship/{reportId}/replace` | `routes::admin::replace_censored_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1656` | — |
+| `GET` | `/admin/api/replacements/jobs` | `routes::admin::list_replacement_jobs` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1773` | — |
+| `GET` | `/admin/api/replacements/jobs/{jobId}` | `routes::admin::get_replacement_job_detail` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:1834` | — |
+| `GET` | `/admin/api/replacements/jobs/{jobId}/image/{pairId}/{kind}` | `routes::admin::get_replacement_pair_image` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:2015` | — |
+| `POST` | `/admin/api/replacements/jobs/{jobId}/approve` | `routes::admin::approve_replacement_job` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:2064` | — |
+| `POST` | `/admin/api/replacements/jobs/{jobId}/reject` | `routes::admin::reject_replacement_job` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:2139` | — |
+| `POST` | `/admin/api/replacements/jobs/{jobId}/retry` | `routes::admin::retry_replacement_job` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:2159` | — |
+| `POST` | `/admin/api/replacements/versions/{versionId}/rollback` | `routes::admin::rollback_replacement_version` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:2179` | — |
+| `POST` | `/admin/api/soulseek/search` | `routes::admin::diag_soulseek_search` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:2210` | — |
+| `POST` | `/admin/api/soulseek/heal` | `routes::admin::heal_soulseek` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:2240` | — |
+| `GET` | `/admin/api/replacements/metrics` | `routes::admin::get_replacement_metrics` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin.rs:2271` | — |
 | `GET` | `/admin/api/app-releases` | `routes::admin_stage1::list_app_releases` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin_stage1.rs:182` | — |
 | `POST` | `/admin/api/app-releases` | `routes::admin_stage1::upload_app_release` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/admin_stage1.rs:204` | — |
-| `GET` | `/admin/api/embeds/config` | `routes::embed::get_embed_config` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/embed.rs:888` | — |
-| `GET` | `/admin/api/embeds/search` | `routes::embed::search_embed_entities` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/embed.rs:896` | — |
-| `GET` | `/admin/api/embeds` | `routes::embed::list_embeds` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/embed.rs:920` | — |
-| `POST` | `/admin/api/embeds` | `routes::embed::create_embed` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/embed.rs:931` | — |
-| `GET` | `/admin/api/embeds/{widgetId}` | `routes::embed::get_embed` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/embed.rs:956` | — |
-| `PATCH` | `/admin/api/embeds/{widgetId}` | `routes::embed::update_embed` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/embed.rs:968` | — |
-| `DELETE` | `/admin/api/embeds/{widgetId}` | `routes::embed::delete_embed` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/embed.rs:1019` | — |
-| `POST` | `/admin/api/embeds/{widgetId}/warm` | `routes::embed::warm_embed` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/embed.rs:993` | — |
+| `GET` | `/admin/api/embeds/config` | `routes::embed::get_embed_config` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/embed.rs:896` | — |
+| `GET` | `/admin/api/embeds/search` | `routes::embed::search_embed_entities` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/embed.rs:904` | — |
+| `GET` | `/admin/api/embeds` | `routes::embed::list_embeds` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/embed.rs:928` | — |
+| `POST` | `/admin/api/embeds` | `routes::embed::create_embed` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/embed.rs:939` | — |
+| `GET` | `/admin/api/embeds/{widgetId}` | `routes::embed::get_embed` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/embed.rs:964` | — |
+| `PATCH` | `/admin/api/embeds/{widgetId}` | `routes::embed::update_embed` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/embed.rs:976` | — |
+| `DELETE` | `/admin/api/embeds/{widgetId}` | `routes::embed::delete_embed` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/embed.rs:1027` | — |
+| `POST` | `/admin/api/embeds/{widgetId}/warm` | `routes::embed::warm_embed` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/embed.rs:1001` | — |
 
 ### Public Share Pages (`/share`) (11 routes)
 
@@ -181,6 +181,6 @@ doc_type: map
 | Method | Path | Rust Handler | Location | Android `KwhaleApi` |
 |---|---|---|---|---|
 | `GET` | `/share/embed/{widget_id}` | `routes::embed::render_embed_widget` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/embed.rs:572` | — |
-| `GET` | `/share/embed/{widget_id}/open` | `routes::embed::open_widget_in_kwhale` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/embed.rs:720` | — |
-| `GET` | `/share/embed/{widget_id}/stream/{track_id}` | `routes::embed::refresh_widget_track_stream` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/embed.rs:779` | — |
+| `GET` | `/share/embed/{widget_id}/open` | `routes::embed::open_widget_in_kwhale` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/embed.rs:728` | — |
+| `GET` | `/share/embed/{widget_id}/stream/{track_id}` | `routes::embed::refresh_widget_track_stream` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/embed.rs:787` | — |
 <!-- auto:end:api_routes -->

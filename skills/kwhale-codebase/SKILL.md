@@ -30,15 +30,17 @@ description: Карта кодовой базы KWhale для LLM-агента (
 
 | Репозиторий / путь | Статус | Куда смотреть |
 |---|---|---|
-| `kwhale-v3/server-rs/` + `dsp/` | **ACTIVE Rust Backend** (Edition 2024, Axum 0.8, sqlx) | `agent/knowledge/rust/*.md`, `agent/knowledge/maps/rust-crates.md` |
+| `kwhale-v3/server-rs/` + `dsp/` | **ACTIVE Rust Backend** (`main`, `v3.0.0-beta.1`, Edition 2024, Axum 0.8, sqlx) | `agent/knowledge/rust/*.md`, `agent/knowledge/maps/rust-crates.md` |
 | `kwhale-v3/server/app/schema.sql` | **ACTIVE DDL** (вшивается в `kwhale-db` через `include_str!`) | `agent/knowledge/rust/db-schema.md`, `agent/knowledge/maps/db-schema.md` |
 | `kwhale-v3/server/app/**/*.py` | **LEGACY / FROZEN** (кроме `schema.sql`) — НЕ править под новые задачи! | — |
-| `kwhale-android/` (`refactor/m3-compose-widget-rust`, `0.1.32+`) | **ACTIVE Android Client** (Compose M3E, Media3 1.7.1, Glance 1.2, OkHttp) | `agent/knowledge/android/*.md`, `agent/knowledge/maps/android-modules.md` |
+| `kwhale-android/` (`main`, `v0.2.1` / `versionCode 43`) | **ACTIVE Android Client** (Compose M3E, Media3 1.7.1, Glance 1.2, OkHttp) | `agent/knowledge/android/*.md`, `agent/knowledge/maps/android-modules.md` |
 | `kwhale-android/docs/archive/` | **LEGACY / ARCHIVED** (старые RE-доки) — игнорировать | — |
 | `kwhale-desktop/` | Secondary client (Rust + Slint/Adwaita/Qt) | `agent/knowledge/desktop.md` |
 | `kwhale-discord/` | Secondary client (Python + Lavalink `compat=1`) | `agent/knowledge/discord.md` |
 | `agent/kwhale_agent/dev/` | **ACTIVE Dev Layer** (индексатор, карты, docs CLI/MCP) | `agent/knowledge/INDEX.md` |
 | `agent/kwhale_agent/{bridge,importer,mcp_server,playlists}` | User/Playlists contour (не смешивать с dev-слоем) | `agent/skills/kwhale-ops/SKILL.md` |
+
+> **Пути файлов:** при вызове `read`/`edit` всегда передавай **полный путь от корня воркспейса** — например `kwhale-v3/server-rs/crates/kwhale-core/src/normalize.rs`, а не короткий `kwhale-core/src/normalize.rs`.
 
 ## 4. Команды проверки (с лимитом ресурсов)
 

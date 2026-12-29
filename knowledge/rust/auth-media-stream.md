@@ -1,5 +1,5 @@
 ---
-verified_at: 2026-12-26 (server 85e7477)
+verified_at: 2026-12-29 (server ad37457 v3.0.0-beta.1)
 owns: kwhale-v3/server-rs/crates/kwhale-core/**, kwhale-v3/server-rs/crates/kwhale-media/**
 breaks_if: меняются алгоритмы auth/dedup/normalize/rank или стриминг, скачивание, транскод, lossless PSD и GC
 layer: public
@@ -34,7 +34,7 @@ doc_type: spec
 | `lossless.rs` + `quality.rs` | `AudioQuality`, `TIER_*`, PSD FFT-анализ (`PSD_SR`, `PSD_NFFT`, `CUTOFF_MIN_HZ`, `CUTOFF_DROP_DB`) | Детекция фейкового FLAC (апскейл из MP3 с обрезанным спектром) |
 | `tagging.rs` + `fingerprint.rs` | `Canonical`, `file_path`, `parse_lrc_times`, `detect_audio_mime`, AcoustID/Chromaprint `resolve` | Канонические пути в `MUSIC_DIR`, санитизация сегментов пути (`sanitize_segment`) |
 | `images.rs` | `image_id_for_url`, `size_edge` (`sm`/`md`/`lg`), `encode_rgb_webp`, `render_placeholder_png`, `PLACEHOLDER_ID` | Обложки кешируются в `images`/`image_variants` с TTL `IMAGE_CACHE_TTL_DAYS` |
-| `gc.rs` + `maintenance.rs` | `run_gc`, `purge_search_cache`, `spawn_background` | **INV-2:** никогда не трогает треки из `favorites`, `playlist_tracks`, скачанные или активные `replacement_jobs`; соблюдает `UNLIKE_GRACE_DAYS` и `EPHEMERAL_TTL_DAYS` |
+| `gc.rs` + `maintenance.rs` | `run_gc`, `purge_search_cache`, очистка `artist_sync_state` (`COALESCE(expires_at, finished_at, started_at)`), `spawn_background` | **INV-2:** никогда не трогает треки из `favorites`, `playlist_tracks`, скачанные или активные `replacement_jobs`; соблюдает `UNLIKE_GRACE_DAYS` и `EPHEMERAL_TTL_DAYS` |
 | `repair.rs` | `run_repair` (`--merge-isrc`, `--enrich-metadata`, `--dry-run`) | Слияние дубликатов по ISRC и дообогащение метаданных |
 | `share_card.rs` | `ShareCardInput`, `MonetScheme`, `contrast_ratio`, генерация OG-карточек `CARD_W × CARD_H` | Чистый Rust рендер (`image` + `ab_glyph`) с проверкой контраста |
 

@@ -1,5 +1,5 @@
 ---
-verified_at: 2026-12-26 (android d7fd983)
+verified_at: 2026-12-29 (android 3869868 · v0.2.1)
 owns: kwhale-android/app/src/main/java/org/dueattendant149/kwhale/update/**, kwhale-android/app/src/test/**, kwhale-android/core/*/src/test/**
 breaks_if: меняются команды Gradle-тестов, механизм AppUpdater или правила release-подписи APK
 layer: public
@@ -26,14 +26,14 @@ cd kwhale-android
 ./gradlew :app:assembleDebug --max-workers=2
 ```
 
-## 2. Карта юнит-тестов (17 файлов)
+## 2. Карта юнит-тестов (20 файлов)
 
 | Модуль | Тест-файлы | Что проверяют |
 |---|---|---|
-| `:core:network` | `AuthInterceptorTest`, `KwhaleApiTest`, `RustContractTest`, `ServerUrlTest`, `TokenStoreTest` | Refresh-lock, single-origin, Keystore AES-GCM, парсинг JSON `server-rs` |
+| `:core:network` | `ApiClientSessionRaceTest`, `AuthInterceptorTest`, `KwhaleApiTest`, `RustContractTest`, `ServerUrlTest`, `TokenStoreTest` | Гонки refresh-lock, single-origin, Keystore AES-GCM, парсинг JSON `server-rs` |
 | `:core:player` | `QueuePlannerTest` | Перестановка, shuffle/unshuffle, удаление без потери позиции |
 | `:core:design` | `KwhaleThemeContrastTest` | WCAG-контрастность всех акцентных тем |
-| `:app` | `LibraryAndDownloadTest`, `LibraryRepositoryTest`, `ReplacedTrackStoreTest`, `TrackReactionStoreTest`, `PlaybackStateTest`, `QueuePlannerTest`, `AppUpdaterTest`, `WidgetLogicTest`, `LazyKeysTest`, `PlayerPaletteTest` | Ревизия/replacedTracks, загрузки, реакции, апдейтер, Glance-геометрия, LazyKeys, палитра |
+| `:app` | `LibraryAndDownloadTest`, `EventTrackerTest`, `LibraryRepositoryTest`, `ReplacedTrackStoreTest`, `TrackReactionStoreTest`, `PlaybackStateTest`, `QueuePlannerTest`, `AppUpdaterTest`, `WidgetLogicTest`, `LazyKeysTest`, `PlayerPaletteTest`, `AppearanceAccentsTest` | Ревизия/replacedTracks, загрузки/прогресс, события, реакции, апдейтер, Glance-геометрия, LazyKeys, палитра, акценты (`mood:drive`) |
 
 ## 3. In-App Обновление (`update/AppUpdater.kt` + `ui/components/AppUpdateDialog.kt`)
 

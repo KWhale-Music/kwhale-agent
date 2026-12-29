@@ -1,5 +1,5 @@
 ---
-verified_at: 2026-12-26 (server 85e7477)
+verified_at: 2026-12-29 (server ad37457 v3.0.0-beta.1)
 owns: kwhale-v3/server-rs/crates/kwhale-api/**
 breaks_if: меняются роутеры Axum, extractors, middleware, DTO, сериализация треков или share/embed сервисы
 layer: public
@@ -22,7 +22,7 @@ doc_type: spec
 | `middleware.rs` | `response_headers_middleware`, `build_cors_layer` |
 | `dto.rs` | Все wire-структуры JSON (`camelCase`, строковые ID, `ImageRef::from_id` / `placeholder`, `AuthResponse`, `User`) |
 | `serializers.rs` | Преобразование строк БД в DTO: `build_track_dtos`, `track_dto`, `cluster_ids_for_track`, `ensure_entities_for_track` |
-| `search_service.rs` | `SearchService`: локальный поиск (`search_local_*_ids`) + параллельный опрос подключённых коннекторов (`search_remote`) + кеш `search_cache` |
+| `search_service.rs` | `SearchService`: локальный поиск (`search_local_*_ids`) + параллельный опрос подключённых коннекторов (`search_remote`) с `watch`-channel **singleflight** (`WAIT_ALL_TIMEOUT=6000ms`) + кеш `search_cache` |
 | `share_service.rs` | `ShareRecord`, TTL 7д (`is_expired`), кросс-платформенные ссылки (`PLATFORM_ORDER`, `connector_to_platform`) |
 | `embed_service.rs` | `EmbedWidgetRecord`, `normalize_allowed_origins`, `frame_ancestors_csp`, `schedule_widget_warm` |
 | `assets.rs` | Встроенные через `rust-embed` / override (`WEBUI_DIR`) ассеты `/admin`, `/share`, логотипы и SVG платформ |

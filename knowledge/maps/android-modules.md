@@ -1,5 +1,5 @@
 ---
-verified_at: 2026-12-26 · server 85e7477 · android c8559be · desktop 31f0328 · discord dac09ae · agent 212862f
+verified_at: 2026-12-29 · server ad37457 · android 3869868 · desktop 623b076 · discord 154a2a7 · agent c71a9d6
 owns: kwhale-android/{core,app}/src/**
 breaks_if: добавляется модуль, экран, sheet, виджет или юнит-тест в kwhale-android
 layer: public
@@ -14,10 +14,10 @@ doc_type: map
 | Gradle module | Main `.kt` | LOC | Packages / focus |
 |---|---:|---:|---|
 | `:core:model` | 1 | 101 | `model` |
-| `:core:network` | 14 | 2194 | `network`, `network/model` |
-| `:core:player` | 2 | 388 | `player` |
+| `:core:network` | 14 | 2229 | `network`, `network/model` |
+| `:core:player` | 2 | 401 | `player` |
 | `:core:design` | 4 | 880 | `design` |
-| `:app` | 68 | 23467 | `analytics`, `data`, `download`, `java/org/dueattendant149/kwhale`, `player`, `ui`, `ui/components`, `ui/player`, `ui/screens`, `ui/sheets`, `update`, `util`, `widget` |
+| `:app` | 68 | 25095 | `analytics`, `data`, `download`, `java/org/dueattendant149/kwhale`, `player`, `ui`, `ui/components`, `ui/player`, `ui/screens`, `ui/sheets`, `update`, `util`, `widget` |
 
 ### Key App Files (`:app`)
 
@@ -32,6 +32,7 @@ doc_type: map
 ### Unit Tests
 
 - `app/src/test/java/org/dueattendant149/kwhale/LibraryAndDownloadTest.kt`
+- `app/src/test/java/org/dueattendant149/kwhale/analytics/EventTrackerTest.kt`
 - `app/src/test/java/org/dueattendant149/kwhale/data/LibraryRepositoryTest.kt`
 - `app/src/test/java/org/dueattendant149/kwhale/data/ReplacedTrackStoreTest.kt`
 - `app/src/test/java/org/dueattendant149/kwhale/data/TrackReactionStoreTest.kt`
@@ -39,9 +40,11 @@ doc_type: map
 - `app/src/test/java/org/dueattendant149/kwhale/player/QueuePlannerTest.kt`
 - `app/src/test/java/org/dueattendant149/kwhale/ui/components/LazyKeysTest.kt`
 - `app/src/test/java/org/dueattendant149/kwhale/ui/player/PlayerPaletteTest.kt`
+- `app/src/test/java/org/dueattendant149/kwhale/ui/screens/AppearanceAccentsTest.kt`
 - `app/src/test/java/org/dueattendant149/kwhale/update/AppUpdaterTest.kt`
 - `app/src/test/java/org/dueattendant149/kwhale/widget/WidgetLogicTest.kt`
 - `core/design/src/test/java/org/dueattendant149/kwhale/design/KwhaleThemeContrastTest.kt`
+- `core/network/src/test/kotlin/org/dueattendant149/kwhale/network/ApiClientSessionRaceTest.kt`
 - `core/network/src/test/kotlin/org/dueattendant149/kwhale/network/AuthInterceptorTest.kt`
 - `core/network/src/test/kotlin/org/dueattendant149/kwhale/network/KwhaleApiTest.kt`
 - `core/network/src/test/kotlin/org/dueattendant149/kwhale/network/RustContractTest.kt`

@@ -1,14 +1,14 @@
 ---
-verified_at: 2026-12-26 (android d7fd983 · branch refactor/m3-compose-widget-rust · baseline 0.1.32+)
+verified_at: 2026-12-29 (android 3869868 · main · v0.2.1 / versionCode 43)
 owns: kwhale-android/build.gradle.kts, kwhale-android/settings.gradle.kts, kwhale-android/gradle/libs.versions.toml, kwhale-android/compose_compiler_config.conf, kwhale-android/core/model/**, kwhale-android/app/src/main/java/org/dueattendant149/kwhale/{KwhaleApp,MainActivity,AuthActivity,SettingsStore}.kt
 breaks_if: меняется структура Gradle-модулей, стек версий или точка входа KwhaleApp
 layer: public
 doc_type: spec
 ---
 
-# Android Client (`0.1.32+`) — Архитектура и Модули (`kwhale-android/`)
+# Android Client (`v0.2.x`) — Архитектура и Модули (`kwhale-android/`)
 
-Документация описывает актуальную ветку **`refactor/m3-compose-widget-rust`** (база релизов `>0.1.31`, т.е. `0.1.32+`). До-0.1.32 XML/legacy виджеты и RE-артефакты полностью устарели и выведены из индекса.  
+Документация описывает актуальную ветку **`main`** (релизы **`v0.2.0` / `v0.2.1`**, `versionCode 43`, после слияния `refactor/m3-compose-widget-rust`). До-0.1.32 XML/legacy виджеты и RE-артефакты полностью устарели и выведены из индекса.  
 Автогенерируемая карта всех файлов, экранов и тестов: [`../maps/android-modules.md`](../maps/android-modules.md).
 
 ## 1. Технологический стек (`gradle/libs.versions.toml`)

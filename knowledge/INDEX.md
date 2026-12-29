@@ -1,5 +1,5 @@
 ---
-verified_at: 2026-12-26 (server 85e7477 · android d7fd983 · desktop 31f0328 · discord dac09ae)
+verified_at: 2026-12-29 (server ad37457 v3.0.0-beta.1 · android 3869868 v0.2.1 · desktop 31f0328 · discord dac09ae)
 owns: agent/knowledge/ (Layer 1 portable knowledge base)
 breaks_if: добавляется новая подсистема, меняется структура слоёв 1/2 или ключевые точки входа
 layer: public
@@ -24,7 +24,7 @@ doc_type: index
 4. После правок кода обнови доки по [`../skills/kwhale-docs-author/SKILL.md`](../skills/kwhale-docs-author/SKILL.md): `kwhale-dev targets` → правка / `kwhale-dev rebuild-maps` → `kwhale-dev verify`.
 
 > **LEGACY-граница (не путать!)**
-> Активный бэкенд — **Rust (`kwhale-v3/server-rs/` + `dsp/`)**. Старый Python в `kwhale-v3/server/` заморожен (`LEGACY / DO NOT EDIT`), **кроме одного файла**: `kwhale-v3/server/app/schema.sql`, который `kwhale-db` вшивает на этапе компиляции через `include_str!`. Активный Android — ветка `refactor/m3-compose-widget-rust` (`0.1.32+`).
+> Активный бэкенд — **Rust (`kwhale-v3/server-rs/` + `dsp/`, релиз `v3.0.0-beta.1` на `main`)**. Старый Python в `kwhale-v3/server/` заморожен (`LEGACY / DO NOT EDIT`), **кроме одного файла**: `kwhale-v3/server/app/schema.sql`, который `kwhale-db` вшивает на этапе компиляции через `include_str!`. Активный Android — ветка `main` (`v0.2.1`, `versionCode 43`).
 
 ## Карта документов Слоя 1
 
@@ -46,16 +46,16 @@ doc_type: index
 | [`rust/auth-media-stream.md`](rust/auth-media-stream.md) | `kwhale-core` (auth/dedup/rank/secrets) + `kwhale-media` (stream/download/transcode/lossless/gc) |
 | [`rust/recommendations.md`](rust/recommendations.md) | `kwhale-rec` (indexer/candidates/scoring/mixes/llm/tagger/weekly) + `dsp/kwhale_dsp.py` |
 | [`rust/replacement-dsp.md`](rust/replacement-dsp.md) | `kwhale-replacement` v3: GigaAM FFI, Soulseek/slskd, verifier, night window, `replacedTracks` |
-| [`rust/cli-ops.md`](rust/cli-ops.md) | Роли бинаря `kwhale-server`, 20 команд `kwhale-cli`, `kwhale.toml`, DR-restore, shadow-tee |
+| [`rust/cli-ops.md`](rust/cli-ops.md) | Роли `kwhale-server`, команды `kwhale-cli` (включая `updater.rs` / SemVer / GHCR / APK updater), `kwhale.toml`, DR, shadow-tee |
 
-### Android Client `0.1.32+` (`kwhale-android/`)
+### Android Client `v0.2.x` (`kwhale-android/`)
 | Файл | Подсистема |
 |---|---|
 | [`android/architecture.md`](android/architecture.md) | 5 Gradle-модулей, граф зависимостей, версии стека, `KwhaleApp`, Compose stability |
 | [`android/network-auth.md`](android/network-auth.md) | `KwhaleApi`, `ApiClient` (OkHttp), `HostPolicyInterceptor`, `AuthInterceptor`, AES-GCM `TokenStore` |
 | [`android/player-cache-offline.md`](android/player-cache-offline.md) | `Media3Player`, `PlaybackService`, `QueuePlanner`, `PlaybackCache`, `ReplacedTrackStore`, WorkManager |
 | [`android/ui-m3-widget.md`](android/ui-m3-widget.md) | M3 Expressive (`core:design`), `KwhaleRoot`, `PlayerScreen`, `PlayerPalette`, Glance 1.2 3-button widget |
-| [`android/testing-release.md`](android/testing-release.md) | Юнит-тесты (17 файлов), `RustContractTest`, `AppUpdater`, единая release-подпись APK |
+| [`android/testing-release.md`](android/testing-release.md) | Юнит-тесты (20 файлов), `RustContractTest`, `AppUpdater`, единая release-подпись APK |
 
 ### Второстепенные клиенты (обзор)
 | Файл | Клиент |
