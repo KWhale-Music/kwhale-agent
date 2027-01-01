@@ -1,5 +1,5 @@
 ---
-verified_at: 2026-12-29 · server ad37457 · android 3869868 · desktop 623b076 · discord 154a2a7 · agent c71a9d6
+verified_at: 2027-01-01 · server 392d48b · android 28c7733 · desktop 623b076 · discord 154a2a7 · agent 6fb50d1
 owns: kwhale-android/{core,app}/src/**
 breaks_if: добавляется модуль, экран, sheet, виджет или юнит-тест в kwhale-android
 layer: public
@@ -14,10 +14,10 @@ doc_type: map
 | Gradle module | Main `.kt` | LOC | Packages / focus |
 |---|---:|---:|---|
 | `:core:model` | 1 | 101 | `model` |
-| `:core:network` | 14 | 2229 | `network`, `network/model` |
+| `:core:network` | 14 | 2236 | `network`, `network/model` |
 | `:core:player` | 2 | 401 | `player` |
 | `:core:design` | 4 | 880 | `design` |
-| `:app` | 68 | 25095 | `analytics`, `data`, `download`, `java/org/dueattendant149/kwhale`, `player`, `ui`, `ui/components`, `ui/player`, `ui/screens`, `ui/sheets`, `update`, `util`, `widget` |
+| `:app` | 68 | 25292 | `analytics`, `data`, `download`, `java/org/dueattendant149/kwhale`, `player`, `ui`, `ui/components`, `ui/player`, `ui/screens`, `ui/sheets`, `update`, `util`, `widget` |
 
 ### Key App Files (`:app`)
 

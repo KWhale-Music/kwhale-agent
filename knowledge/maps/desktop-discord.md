@@ -1,5 +1,5 @@
 ---
-verified_at: 2026-12-29 · server ad37457 · android 3869868 · desktop 623b076 · discord 154a2a7 · agent c71a9d6
+verified_at: 2027-01-01 · server 392d48b · android 28c7733 · desktop 623b076 · discord 154a2a7 · agent 6fb50d1
 owns: kwhale-desktop/crates/**, kwhale-discord/kwhale_discord/**
 breaks_if: меняется состав крейтов desktop или модулей discord-бота
 layer: public
