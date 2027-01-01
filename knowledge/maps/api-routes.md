@@ -1,5 +1,5 @@
 ---
-verified_at: 2027-01-01 · server 392d48b · android 28c7733 · desktop 623b076 · discord 154a2a7 · agent 6fb50d1
+verified_at: 2027-01-01 · server 6faaa28 · android 99b0a57 · desktop 623b076 · discord 154a2a7 · agent 7026275
 owns: kwhale-v3/server-rs/crates/kwhale-api/src/lib.rs, kwhale-android/api/openapi.yaml, KwhaleApi.kt
 breaks_if: добавляется, удаляется или переименовывается HTTP-роут в Axum или метод в KwhaleApi
 layer: public
@@ -38,25 +38,25 @@ doc_type: map
 | `DELETE` | `/v1/search/history` | `routes::search::clear_history` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/search.rs:480` | `KwhaleApi.clearSearchHistory` (:164) |
 | `GET` | `/v1/tracks/{trackId}/lyrics` | `routes::catalog::get_lyrics` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:172` | `KwhaleApi.lyrics` (:378) |
 | `GET` | `/v1/tracks/{trackId}/similar` | `routes::recommendations::similar_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/recommendations.rs:415` | `KwhaleApi.similarTracks` (:172) |
-| `PUT` | `/v1/tracks/{trackId}/like` | `routes::catalog::like_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:258` | `KwhaleApi.like` (:336) |
-| `DELETE` | `/v1/tracks/{trackId}/like` | `routes::catalog::unlike_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:273` | `KwhaleApi.unlike` (:337) |
-| `PUT` | `/v1/tracks/{trackId}/dislike` | `routes::catalog::dislike_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:306` | `KwhaleApi.dislike` (:338) |
-| `DELETE` | `/v1/tracks/{trackId}/dislike` | `routes::catalog::undislike_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:327` | `KwhaleApi.undislike` (:339) |
-| `POST` | `/v1/tracks/{trackId}/censorship` | `routes::catalog::report_censorship` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:348` | `KwhaleApi.reportCensorship` (:342) |
-| `DELETE` | `/v1/tracks/{trackId}/censorship` | `routes::catalog::cancel_censorship` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:558` | `KwhaleApi.cancelCensorshipReport` (:360) |
-| `GET` | `/v1/albums/{albumId}` | `routes::catalog::get_album` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:642` | `KwhaleApi.album` (:174) |
-| `GET` | `/v1/albums/{albumId}/tracks` | `routes::catalog::get_album_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:664` | `KwhaleApi.albumTracks` (:175) |
-| `PUT` | `/v1/albums/{albumId}/like` | `routes::catalog::like_album` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:686` | `KwhaleApi.likeAlbum` (:305) |
-| `DELETE` | `/v1/albums/{albumId}/like` | `routes::catalog::unlike_album` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:710` | `KwhaleApi.unlikeAlbum` (:306) |
-| `PUT` | `/v1/albums/{albumId}/tracks/like` | `routes::catalog::like_album_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:724` | `KwhaleApi.likeAlbumTracks` (:313) |
-| `GET` | `/v1/artists/{artistId}` | `routes::catalog::get_artist` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:814` | `KwhaleApi.artist` (:181) |
-| `GET` | `/v1/artists/{artistId}/albums` | `routes::catalog::get_artist_albums` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:860` | `KwhaleApi.artistAlbums` (:182) |
-| `GET` | `/v1/artists/{artistId}/tracks` | `routes::catalog::get_artist_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:888` | `KwhaleApi.artistTracks` (:191) |
-| `GET` | `/v1/artists/{artistId}/top-tracks` | `routes::catalog::get_artist_top_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:913` | `KwhaleApi.artistTopTracks` (:188) |
-| `PUT` | `/v1/artists/{artistId}/like` | `routes::catalog::like_artist` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:1001` | `KwhaleApi.likeArtist` (:309) |
-| `DELETE` | `/v1/artists/{artistId}/like` | `routes::catalog::unlike_artist` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:1026` | `KwhaleApi.unlikeArtist` (:310) |
-| `POST` | `/v1/artists/{artistId}/sync` | `routes::catalog::sync_artist_now` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:1090` | `KwhaleApi.syncArtist` (:197) |
-| `GET` | `/v1/artists/{artistId}/sync` | `routes::catalog::sync_artist_status` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:1052` | `KwhaleApi.artistSyncStatus` (:200) |
+| `PUT` | `/v1/tracks/{trackId}/like` | `routes::catalog::like_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:327` | `KwhaleApi.like` (:336) |
+| `DELETE` | `/v1/tracks/{trackId}/like` | `routes::catalog::unlike_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:342` | `KwhaleApi.unlike` (:337) |
+| `PUT` | `/v1/tracks/{trackId}/dislike` | `routes::catalog::dislike_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:375` | `KwhaleApi.dislike` (:338) |
+| `DELETE` | `/v1/tracks/{trackId}/dislike` | `routes::catalog::undislike_track` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:396` | `KwhaleApi.undislike` (:339) |
+| `POST` | `/v1/tracks/{trackId}/censorship` | `routes::catalog::report_censorship` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:417` | `KwhaleApi.reportCensorship` (:342) |
+| `DELETE` | `/v1/tracks/{trackId}/censorship` | `routes::catalog::cancel_censorship` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:627` | `KwhaleApi.cancelCensorshipReport` (:360) |
+| `GET` | `/v1/albums/{albumId}` | `routes::catalog::get_album` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:711` | `KwhaleApi.album` (:174) |
+| `GET` | `/v1/albums/{albumId}/tracks` | `routes::catalog::get_album_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:733` | `KwhaleApi.albumTracks` (:175) |
+| `PUT` | `/v1/albums/{albumId}/like` | `routes::catalog::like_album` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:755` | `KwhaleApi.likeAlbum` (:305) |
+| `DELETE` | `/v1/albums/{albumId}/like` | `routes::catalog::unlike_album` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:779` | `KwhaleApi.unlikeAlbum` (:306) |
+| `PUT` | `/v1/albums/{albumId}/tracks/like` | `routes::catalog::like_album_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:793` | `KwhaleApi.likeAlbumTracks` (:313) |
+| `GET` | `/v1/artists/{artistId}` | `routes::catalog::get_artist` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:883` | `KwhaleApi.artist` (:181) |
+| `GET` | `/v1/artists/{artistId}/albums` | `routes::catalog::get_artist_albums` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:929` | `KwhaleApi.artistAlbums` (:182) |
+| `GET` | `/v1/artists/{artistId}/tracks` | `routes::catalog::get_artist_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:957` | `KwhaleApi.artistTracks` (:191) |
+| `GET` | `/v1/artists/{artistId}/top-tracks` | `routes::catalog::get_artist_top_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:982` | `KwhaleApi.artistTopTracks` (:188) |
+| `PUT` | `/v1/artists/{artistId}/like` | `routes::catalog::like_artist` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:1070` | `KwhaleApi.likeArtist` (:309) |
+| `DELETE` | `/v1/artists/{artistId}/like` | `routes::catalog::unlike_artist` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:1095` | `KwhaleApi.unlikeArtist` (:310) |
+| `POST` | `/v1/artists/{artistId}/sync` | `routes::catalog::sync_artist_now` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:1159` | `KwhaleApi.syncArtist` (:197) |
+| `GET` | `/v1/artists/{artistId}/sync` | `routes::catalog::sync_artist_status` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/catalog.rs:1121` | `KwhaleApi.artistSyncStatus` (:200) |
 | `GET` | `/v1/home` | `routes::library::home` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/library.rs:45` | `KwhaleApi.home` (:135) |
 | `GET` | `/v1/library/tracks` | `routes::library::library_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/library.rs:96` | `KwhaleApi.libraryTracks` (:215) |
 | `PUT` | `/v1/library/tracks/order` | `routes::library::reorder_library_tracks` | `kwhale-v3/server-rs/crates/kwhale-api/src/routes/library.rs:185` | `KwhaleApi.reorderLibraryTracks` (:240) |

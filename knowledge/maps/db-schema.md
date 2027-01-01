@@ -1,5 +1,5 @@
 ---
-verified_at: 2027-01-01 · server 392d48b · android 28c7733 · desktop 623b076 · discord 154a2a7 · agent 6fb50d1
+verified_at: 2027-01-01 · server 6faaa28 · android 99b0a57 · desktop 623b076 · discord 154a2a7 · agent 7026275
 owns: kwhale-v3/server/app/schema.sql, kwhale-v3/server-rs/crates/kwhale-db/src/schema.rs
 breaks_if: добавляется таблица, колонка или materialized view в schema.sql
 layer: public
@@ -50,24 +50,24 @@ Canonical DDL: `kwhale-v3/server/app/schema.sql` (embedded at compile time into 
 | `service_status` | table | 515 | `name`, `status`, `message`, `updated_at` |
 | `user_onboarding` | table | 533 | `user_id`, `genres`, `artists`, `artist_ids`, `updated_at` |
 | `proxy_settings` | table | 542 | `id`, `enabled`, `default_proxy`, `overrides`, `updated_at` |
-| `track_features` | table | 608 | `track_id`, `bpm`, `beat_confidence`, `key`, `mode`, `loudness_lufs` (+30) |
-| `rec_feature_stats` | table | 648 | `id`, `stats`, `updated_at` |
-| `user_mood_profiles` | table | 654 | `user_id`, `preset`, `audio_centroid`, `pos_count`, `neg_count`, `updated_at` |
-| `track_emb_text` | table | 664 | `track_id`, `model_version`, `vec`, `indexed_at` |
-| `track_emb_audio` | table | 672 | `track_id`, `model_version`, `vec`, `indexed_at` |
-| `index_jobs` | table | 680 | `id`, `track_id`, `kind`, `model_version`, `status`, `attempts` (+3) |
-| `scoring_profiles` | table | 694 | `label`, `params`, `version`, `updated_at` |
-| `mv_user_track_stats` | materialized_view | 706 | — |
-| `mv_user_artist_stats` | materialized_view | 758 | — |
-| `mv_item_cooccurrence` | materialized_view | 774 | — |
-| `track_enrichment_proposals` | table | 812 | `id`, `track_id`, `user_id`, `proposed`, `source`, `status` (+2) |
-| `share_links` | table | 828 | `id`, `kind`, `entity_id`, `created_by`, `title`, `subtitle` (+8) |
-| `share_clicks` | table | 847 | `id`, `share_id`, `platform`, `created_at` |
-| `embed_widgets` | table | 856 | `id`, `kind`, `entity_id`, `title`, `subtitle`, `image_id` (+8) |
-| `embed_widget_tracks` | table | 875 | `widget_id`, `track_id`, `position`, `edge_warmed_at`, `edge_warm_error` |
-| `replacement_jobs` | table | 887 | `id`, `track_id`, `report_id`, `kind`, `state`, `priority` (+15) |
-| `replacement_candidates` | table | 926 | `id`, `job_id`, `batch_no`, `source`, `external_ref`, `title` (+19) |
-| `replacement_pairs` | table | 955 | `id`, `job_id`, `candidate_id`, `pass`, `v1_sha`, `cand_sha` (+9) |
-| `replacement_decisions` | table | 974 | `id`, `job_id`, `batch_no`, `stage`, `candidate_ids`, `best_candidate_id` (+11) |
-| `track_versions` | table | 994 | `id`, `track_id`, `job_id`, `old_source_id`, `file_path`, `sha256` (+7) |
+| `track_features` | table | 608 | `track_id`, `bpm`, `beat_confidence`, `key`, `mode`, `loudness_lufs` (+32) |
+| `rec_feature_stats` | table | 650 | `id`, `stats`, `updated_at` |
+| `user_mood_profiles` | table | 656 | `user_id`, `preset`, `audio_centroid`, `pos_count`, `neg_count`, `updated_at` |
+| `track_emb_text` | table | 666 | `track_id`, `model_version`, `vec`, `indexed_at` |
+| `track_emb_audio` | table | 674 | `track_id`, `model_version`, `vec`, `indexed_at` |
+| `index_jobs` | table | 682 | `id`, `track_id`, `kind`, `model_version`, `status`, `attempts` (+3) |
+| `scoring_profiles` | table | 696 | `label`, `params`, `version`, `updated_at` |
+| `mv_user_track_stats` | materialized_view | 708 | — |
+| `mv_user_artist_stats` | materialized_view | 760 | — |
+| `mv_item_cooccurrence` | materialized_view | 776 | — |
+| `track_enrichment_proposals` | table | 814 | `id`, `track_id`, `user_id`, `proposed`, `source`, `status` (+2) |
+| `share_links` | table | 830 | `id`, `kind`, `entity_id`, `created_by`, `title`, `subtitle` (+8) |
+| `share_clicks` | table | 849 | `id`, `share_id`, `platform`, `created_at` |
+| `embed_widgets` | table | 858 | `id`, `kind`, `entity_id`, `title`, `subtitle`, `image_id` (+8) |
+| `embed_widget_tracks` | table | 877 | `widget_id`, `track_id`, `position`, `edge_warmed_at`, `edge_warm_error` |
+| `replacement_jobs` | table | 889 | `id`, `track_id`, `report_id`, `kind`, `state`, `priority` (+15) |
+| `replacement_candidates` | table | 928 | `id`, `job_id`, `batch_no`, `source`, `external_ref`, `title` (+19) |
+| `replacement_pairs` | table | 957 | `id`, `job_id`, `candidate_id`, `pass`, `v1_sha`, `cand_sha` (+9) |
+| `replacement_decisions` | table | 976 | `id`, `job_id`, `batch_no`, `stage`, `candidate_ids`, `best_candidate_id` (+11) |
+| `track_versions` | table | 996 | `id`, `track_id`, `job_id`, `old_source_id`, `file_path`, `sha256` (+7) |
 <!-- auto:end:db_schema -->

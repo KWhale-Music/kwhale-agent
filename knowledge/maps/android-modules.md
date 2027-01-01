@@ -1,5 +1,5 @@
 ---
-verified_at: 2027-01-01 · server 392d48b · android 28c7733 · desktop 623b076 · discord 154a2a7 · agent 6fb50d1
+verified_at: 2027-01-01 · server 6faaa28 · android 99b0a57 · desktop 623b076 · discord 154a2a7 · agent 7026275
 owns: kwhale-android/{core,app}/src/**
 breaks_if: добавляется модуль, экран, sheet, виджет или юнит-тест в kwhale-android
 layer: public
@@ -17,13 +17,13 @@ doc_type: map
 | `:core:network` | 14 | 2236 | `network`, `network/model` |
 | `:core:player` | 2 | 401 | `player` |
 | `:core:design` | 4 | 880 | `design` |
-| `:app` | 68 | 25292 | `analytics`, `data`, `download`, `java/org/dueattendant149/kwhale`, `player`, `ui`, `ui/components`, `ui/player`, `ui/screens`, `ui/sheets`, `update`, `util`, `widget` |
+| `:app` | 69 | 25677 | `analytics`, `data`, `download`, `java/org/dueattendant149/kwhale`, `player`, `ui`, `ui/components`, `ui/player`, `ui/screens`, `ui/sheets`, `update`, `util`, `widget` |
 
 ### Key App Files (`:app`)
 
 - **Player & Cache** (`app/src/main/java/org/dueattendant149/kwhale/player/`): `AuthHttpDataSourceFactory.kt`, `Media3Player.kt`, `PlaybackCache.kt`, `PlaybackService.kt`, `PlayerExtras.kt`, `QueuePrefetcher.kt`, `SchemeRoutingDataSource.kt`
 - **Data & Offline** (`app/src/main/java/org/dueattendant149/kwhale/data/`): `CacheSnapshots.kt`, `ContentCache.kt`, `LibraryRepository.kt`, `RemoteMappers.kt`, `ReplacedTrackStore.kt`, `SearchSession.kt`, `TrackReactionStore.kt`, `TrackUploadHelper.kt`
-- **Downloads** (`app/src/main/java/org/dueattendant149/kwhale/download/`): `BatchDownloadWorker.kt`, `DownloadObserver.kt`, `DownloadQueueStore.kt`, `DownloadStore.kt`, `DownloadWorker.kt`, `Downloads.kt`, `TrackDownloader.kt`
+- **Downloads** (`app/src/main/java/org/dueattendant149/kwhale/download/`): `BatchDownloadWorker.kt`, `DownloadActionReceiver.kt`, `DownloadObserver.kt`, `DownloadQueueStore.kt`, `DownloadStore.kt`, `DownloadWorker.kt`, `Downloads.kt`, `TrackDownloader.kt`
 - **Glance Widget** (`app/src/main/java/org/dueattendant149/kwhale/widget/`): `PlayerSnapshotStore.kt`, `PlayerWidget.kt`, `WidgetActions.kt`, `WidgetLogic.kt`, `WidgetStatePublisher.kt`
 - **Screens** (`app/src/main/java/org/dueattendant149/kwhale/ui/screens/`): `AppearanceScreen.kt`, `ArtistAllScreen.kt`, `CollectionComponents.kt`, `CollectionScreen.kt`, `DownloadsScreen.kt`, `HistoryScreen.kt`, `HomeScreen.kt`, `LibraryAllScreen.kt`, `LibraryModels.kt`, `LibraryScreen.kt`, `ProfileScreen.kt`, `SearchScreen.kt`, `SettingsScreen.kt`
 - **Sheets** (`app/src/main/java/org/dueattendant149/kwhale/ui/sheets/`): `AddToPlaylistSheet.kt`, `CensorshipReportSheet.kt`, `LyricsSheet.kt`, `QueueSheet.kt`, `ShareSheet.kt`, `SharedTrackSheet.kt`, `TrackInfoSheet.kt`, `TrackMenuSheet.kt`
